@@ -104,7 +104,7 @@ function structuredData(html, route, schema) {
   if (services) {
     graph.push(schema.organization);
     for (const name of services) {
-      graph.push({ "@type": "Service", name, serviceType: "Data Streaming", provider: { "@id": schema.organization["@id"] }, areaServed: "Latin America", url: url(route) });
+      graph.push({ "@type": "Service", name, serviceType: schema.serviceType[en ? "en" : "pt"], provider: { "@id": schema.organization["@id"] }, areaServed: "Latin America", url: url(route) });
     }
   }
   if (!graph.length) return html;

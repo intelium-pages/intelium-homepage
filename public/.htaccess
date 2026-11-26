@@ -6,6 +6,19 @@ DirectoryIndex index.html
 DirectorySlash On
 ErrorDocument 404 /404.html
 
+# Addresses of the previous site that Google and old links still point to.
+# Each one goes to the closest page of the current site (301, permanent).
+# tests/export.test.mjs checks that every destination exists.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/parceiros(/.*)?$ /sobre/
+  RedirectMatch 301 ^/fde/?$ /servicos/
+  RedirectMatch 301 ^/palantir/?$ /
+  RedirectMatch 301 ^/blog/(arquitetura-kafka-brokers-topics-partitions-offsets|schema-registry-contratos-dados-avro|apache-kafka-coracao-streaming|confluent-platform-ecossistema-enterprise-kafka|governance)/?$ /blog/tecnico/
+  RedirectMatch 301 ^/blog/(real-time-fraud|do-dashboard-ao-genbi|heineken-palantir-supply-chain|citi-palantir-wealth-management)/?$ /blog/negocio/
+  RedirectMatch 301 ^/blog/confluent-ibm-acquisition/?$ /blog/
+  RedirectMatch 301 ^/blog/current-2025/?$ /eventos/
+</IfModule>
+
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/xml image/svg+xml
 </IfModule>
