@@ -51,7 +51,7 @@ before(() => {
 
 test("index.html is the site home page", () => {
   const html = read("index.html");
-  assert.match(headOf(html), /<title>Intelium · Data Streaming/);
+  assert.match(headOf(html), /<title>Intelium · Consultoria em Data Streaming/);
   assert.doesNotMatch(html, /Novo site em construção/);
 });
 
@@ -110,6 +110,41 @@ test("404.html is the branded not-found page and is never indexed", () => {
 
 test(".htaccess ships with the export", () => {
   assert.match(read(".htaccess"), /ErrorDocument 404 \/404\.html/);
+});
+
+test("redirects from the previous site point to pages that exist", () => {
+  const rules = [...read(".htaccess").matchAll(/^\s*RedirectMatch 301 (\S+) (\S+)$/gm)];
+  assert.ok(rules.length >= 5, "redirects of the previous site are missing from .htaccess");
+  const broken = [];
+  for (const [, pattern, target] of rules) {
+    if (!target.startsWith("/") || !existsSync(join(OUT, target, "index.html"))) broken.push(`${pattern} -> ${target}`);
+    // A rule must never capture a page of the current site.
+    const re = new RegExp(pattern);
+    for (const page of sitePages()) {
+      const route = `/${page.replace(/index\.html$/, "")}`;
+      if (re.test(route) || re.test(route.replace(/\/$/, ""))) broken.push(`${pattern} captures ${route}`);
+    }
+  }
+  assert.deepEqual(broken, []);
+});
+
+test("services are described as Confluent consulting in the structured data", () => {
+  const types = (page) => [...headOf(read(page)).matchAll(/"serviceType":"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(types("servicos/index.html"))], ["Consultoria Confluent e Apache Kafka"]);
+  assert.deepEqual([...new Set(types("en/services/index.html"))], ["Confluent and Apache Kafka consulting"]);
+});
+
+test("the organization is described in the language of the page", () => {
+  const wrong = [];
+  for (const page of sitePages()) {
+    const head = headOf(read(page));
+    const en = page.startsWith("en/");
+    if (en && head.includes("Consultoria de Data Streaming")) wrong.push(`${page}: Portuguese description on an English page`);
+    if (!en && head.includes("Data Streaming consultancy specialized")) wrong.push(`${page}: English description on a Portuguese page`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.match(headOf(read("en/services/index.html")), /Data Streaming consultancy specialized in Confluent and Apache Kafka\./);
+  assert.match(headOf(read("servicos/index.html")), /Consultoria de Data Streaming especializada em Confluent e Apache Kafka\./);
 });
 
 test(`indexing matches the environment (${ENV})`, () => {

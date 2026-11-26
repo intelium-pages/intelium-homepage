@@ -1,5 +1,5 @@
 {
-  "/": { "title": "Intelium · Data Streaming com Apache Kafka e Confluent", "description": "Centro de excelência em Data Streaming. Arquitetura, implantação e operação de Apache Kafka e Confluent para Real-Time AI. Parceira IBM em IBM Confluent." },
+  "/": { "title": "Intelium · Consultoria em Data Streaming, Kafka e Confluent", "description": "Consultoria Confluent e Apache Kafka: centro de excelência em Data Streaming. Arquitetura, implantação e operação para Real-Time AI. Parceira IBM." },
   "/academy/": { "title": "Treinamentos de Kafka, Confluent e Flink · Intelium Academy", "description": "Trilhas técnicas de Apache Kafka, Confluent Cloud, Schema Registry e Flink, do fundamento à operação avançada. Workshops e turmas dedicadas." },
   "/blog/": { "title": "Blog Intelium · Use cases e artigos de Data Streaming" },
   "/blog/avanza/": { "title": "Avanza: 20 times no Kafka sem abrir mão da proteção de dados" },
@@ -26,8 +26,9 @@
   "/cases/": { "description": "Como bancos e grandes empresas modernizaram integrações com Apache Kafka e Confluent: migrações em ondas e eventos em tempo real." },
   "/contato/": { "title": "Contato · Especialistas em Kafka e Confluent · Intelium" },
   "/labs/": { "title": "Intelium Labs · Ferramentas para migração e infra Kafka", "description": "Produtos da Intelium para acelerar projetos de streaming: framework de migração para Confluent e Infra Forge para infraestrutura Kafka como código." },
+  "/servicos/": { "title": "Consultoria Confluent e Apache Kafka · Serviços Intelium", "description": "Consultoria Confluent e Apache Kafka: assessment, arquitetura, implantação, migração e sustentação, com engenheiros Forward Deployed no seu time." },
   "/sobre/": { "title": "Sobre a Intelium · Especialistas em Data Streaming", "description": "Conheça a Intelium: time 100% certificado em Apache Kafka e Confluent, com base em São Paulo e atuação na América Latina. Parceira IBM em IBM Confluent." },
-  "/en/": { "title": "Intelium · Data Streaming with Apache Kafka and Confluent", "description": "The center of excellence in Data Streaming. Architecture, delivery and operations for Apache Kafka and Confluent powering Real-Time AI. IBM Partner." },
+  "/en/": { "title": "Intelium · Data Streaming, Kafka and Confluent Consulting", "description": "Confluent and Apache Kafka consulting from the center of excellence in Data Streaming. Architecture, delivery and operations for Real-Time AI. IBM Partner." },
   "/en/academy/": { "title": "Kafka, Confluent and Flink training · Intelium Academy", "description": "Technical tracks on Apache Kafka, Confluent Cloud, Schema Registry and Flink, from fundamentals to advanced operations. Workshops and dedicated cohorts." },
   "/en/blog/": { "title": "Intelium Blog · Data Streaming use cases and articles" },
   "/en/blog/avanza/": { "title": "Avanza: 20 teams on Kafka without giving up data protection" },
@@ -52,5 +53,5 @@
   "/en/blog/vortexa/": { "title": "Vortexa: 15% fewer Kafka management hours" },
   "/en/blog/walmart/": { "title": "Walmart: real-time inventory on 500 million events a day" },
   "/en/cases/": { "title": "Data Streaming case studies with Kafka and Confluent", "description": "How banks and large enterprises modernized integration with Apache Kafka and Confluent: wave-based migrations and real-time events." },
-  "/en/services/": { "description": "Assessment, architecture, implementation, migration and support for Apache Kafka and Confluent, with Forward Deployed Engineers embedded in your team." }
+  "/en/services/": { "title": "Confluent and Apache Kafka Consulting · Intelium Services", "description": "Confluent and Apache Kafka consulting: assessment, architecture, implementation, migration and support, with Forward Deployed Engineers in your team." }
 }

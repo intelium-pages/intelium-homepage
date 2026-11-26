@@ -4,11 +4,19 @@
     "@id": "https://intelium.ai/#organization",
     "name": "Intelium",
     "url": "https://intelium.ai/",
+    "description": {
+      "pt": "Consultoria de Data Streaming especializada em Confluent e Apache Kafka.",
+      "en": "Data Streaming consultancy specialized in Confluent and Apache Kafka."
+    },
     "sameAs": [
       "https://www.linkedin.com/company/inteliumai/",
       "https://www.youtube.com/@inteliumai",
       "https://www.instagram.com/inttelium/"
     ]
+  },
+  "serviceType": {
+    "pt": "Consultoria Confluent e Apache Kafka",
+    "en": "Confluent and Apache Kafka consulting"
   },
   "sections": {
     "/": "Início",

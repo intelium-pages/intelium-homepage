@@ -84,6 +84,10 @@ function structuredData(html, route, schema) {
   const home = en ? "/en/" : "/";
   const url = (r) => `${SITE}${r}`;
   const graph = [];
+  // The organization is described in the language of the page.
+  const organization = Object.fromEntries(
+    Object.entries(schema.organization).map(([k, v]) => [k, k === "description" ? v[en ? "en" : "pt"] : v]),
+  );
 
   if (route !== home) {
     const trail = [home];
@@ -98,13 +102,13 @@ function structuredData(html, route, schema) {
   const pageType = schema.pageTypes[route];
   if (pageType) {
     graph.push({ "@type": pageType, "@id": `${url(route)}#page`, url: url(route), name: title, description, inLanguage: en ? "en" : "pt-BR", about: { "@id": schema.organization["@id"] } });
-    graph.push(schema.organization);
+    graph.push(organization);
   }
   const services = schema.services[route];
   if (services) {
-    graph.push(schema.organization);
+    graph.push(organization);
     for (const name of services) {
-      graph.push({ "@type": "Service", name, serviceType: "Data Streaming", provider: { "@id": schema.organization["@id"] }, areaServed: "Latin America", url: url(route) });
+      graph.push({ "@type": "Service", name, serviceType: schema.serviceType[en ? "en" : "pt"], provider: { "@id": schema.organization["@id"] }, areaServed: "Latin America", url: url(route) });
     }
   }
   if (!graph.length) return html;
