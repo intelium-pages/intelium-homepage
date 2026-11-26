@@ -134,6 +134,19 @@ test("services are described as Confluent consulting in the structured data", ()
   assert.deepEqual([...new Set(types("en/services/index.html"))], ["Confluent and Apache Kafka consulting"]);
 });
 
+test("the organization is described in the language of the page", () => {
+  const wrong = [];
+  for (const page of sitePages()) {
+    const head = headOf(read(page));
+    const en = page.startsWith("en/");
+    if (en && head.includes("Consultoria de Data Streaming")) wrong.push(`${page}: Portuguese description on an English page`);
+    if (!en && head.includes("Data Streaming consultancy specialized")) wrong.push(`${page}: English description on a Portuguese page`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.match(headOf(read("en/services/index.html")), /Data Streaming consultancy specialized in Confluent and Apache Kafka\./);
+  assert.match(headOf(read("servicos/index.html")), /Consultoria de Data Streaming especializada em Confluent e Apache Kafka\./);
+});
+
 test(`indexing matches the environment (${ENV})`, () => {
   const robots = read("robots.txt");
   const noindex = (p) => /<meta[^>]+name=["']robots["'][^>]*noindex/i.test(read(p));
