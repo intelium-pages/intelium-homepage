@@ -111,6 +111,16 @@ function structuredData(html, route, schema) {
       graph.push({ "@type": "Service", name, serviceType: schema.serviceType[en ? "en" : "pt"], provider: { "@id": schema.organization["@id"] }, areaServed: "Latin America", url: url(route) });
     }
   }
+  // The questions shown on the page, with exactly the same text (tests check it).
+  const faq = (schema.faq || {})[route];
+  if (faq) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${url(route)}#faq`,
+      inLanguage: en ? "en" : "pt-BR",
+      mainEntity: faq.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+    });
+  }
   if (!graph.length) return html;
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   return html.replace("</helmet>", `<script type="application/ld+json" data-seo="1">${json}</script>\n</helmet>`);
