@@ -134,6 +134,25 @@ test("services are described as Confluent consulting in the structured data", ()
   assert.deepEqual([...new Set(types("en/services/index.html"))], ["Confluent and Apache Kafka consulting"]);
 });
 
+test("the FAQ in the structured data repeats the questions shown on the services pages", () => {
+  const schema = JSON.parse(readFileSync(new URL("../seo/schema.json", import.meta.url), "utf8"));
+  const problems = [];
+  for (const [route, items] of Object.entries(schema.faq)) {
+    const html = read(`${route.slice(1)}index.html`);
+    const ld = [...headOf(html).matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1])["@graph"] || []);
+    const page = ld.filter((n) => n["@type"] === "FAQPage");
+    if (page.length !== 1) problems.push(`${route}: expected one FAQPage, found ${page.length}`);
+    const inHead = (page[0]?.mainEntity || []).map((q) => [q.name, q.acceptedAnswer.text]);
+    if (JSON.stringify(inHead) !== JSON.stringify(items.map((i) => [i.question, i.answer]))) problems.push(`${route}: FAQPage differs from seo/schema.json`);
+    const body = html.slice(html.indexOf("</head>"));
+    for (const { question, answer } of items) {
+      if (!body.includes(`>${question}<`)) problems.push(`${route}: question not on the page: ${question}`);
+      if (!body.includes(`>${answer}<`)) problems.push(`${route}: answer not on the page: ${answer.slice(0, 40)}…`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
 test("the organization is described in the language of the page", () => {
   const wrong = [];
   for (const page of sitePages()) {

@@ -67,5 +67,43 @@
       "Legacy Modernization",
       "Real-Time AI"
     ]
+  },
+  "faq": {
+    "/servicos/": [
+      {
+        "question": "O que faz uma consultoria Confluent?",
+        "answer": "Desenha a arquitetura de eventos, implanta e protege a plataforma, constrói os pipelines, migra sistemas legados e avalia ambientes que já estão em produção. Na Intelium, o mesmo time também dimensiona e fornece a licença."
+      },
+      {
+        "question": "A Intelium vende a licença Confluent?",
+        "answer": "Sim. Montamos a proposta junto ao fabricante e a compra é feita via IBM ou TD Synnex, ou pelo marketplace da sua nuvem."
+      },
+      {
+        "question": "Vocês migram de IBM Event Streams e outras distribuições Kafka para Confluent?",
+        "answer": "Sim. Temos um framework próprio para migrar IBM Event Streams para Confluent, e migramos outras distribuições Kafka em ondas, com coexistência durante a transição."
+      },
+      {
+        "question": "O que eu recebo em um Health Check?",
+        "answer": "Um laudo técnico com scorecard por dimensão da plataforma, achados classificados por severidade e um plano de ação priorizado."
+      }
+    ],
+    "/en/services/": [
+      {
+        "question": "What does a Confluent consultancy do?",
+        "answer": "It designs the event architecture, deploys and secures the platform, builds the pipelines, migrates legacy systems and assesses environments already in production. At Intelium, the same team also sizes and supplies the license."
+      },
+      {
+        "question": "Does Intelium sell the Confluent license?",
+        "answer": "Yes. We build the proposal with the vendor, and the purchase goes through IBM or TD Synnex, or through your cloud marketplace."
+      },
+      {
+        "question": "Do you migrate from IBM Event Streams and other Kafka distributions to Confluent?",
+        "answer": "Yes. We have our own framework for migrating IBM Event Streams to Confluent, and we migrate other Kafka distributions in waves, with coexistence during the transition."
+      },
+      {
+        "question": "What do I get from a Health Check?",
+        "answer": "A technical report with a scorecard by platform dimension, findings classified by severity and a prioritized action plan."
+      }
+    ]
   }
 }
