@@ -144,7 +144,8 @@ test("the FAQ in the structured data repeats the questions shown on the services
     if (page.length !== 1) problems.push(`${route}: expected one FAQPage, found ${page.length}`);
     const inHead = (page[0]?.mainEntity || []).map((q) => [q.name, q.acceptedAnswer.text]);
     if (JSON.stringify(inHead) !== JSON.stringify(items.map((i) => [i.question, i.answer]))) problems.push(`${route}: FAQPage differs from seo/schema.json`);
-    const body = html.slice(html.indexOf("</head>"));
+    // Only what a crawler reads without running JavaScript: the prerendered HTML.
+    const body = visible(html.slice(html.indexOf("</head>")));
     for (const { question, answer } of items) {
       if (!body.includes(`>${question}<`)) problems.push(`${route}: question not on the page: ${question}`);
       if (!body.includes(`>${answer}<`)) problems.push(`${route}: answer not on the page: ${answer.slice(0, 40)}…`);
