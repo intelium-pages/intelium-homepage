@@ -54,6 +54,7 @@ As páginas em `public/` ficam como o Claude Design exportou: um template que um
 | `<head>` | título, meta, canonical, hreflang, CSS e JSON-LD saem do `<body>` e vão para o `<head>` |
 | React | servido de `/vendor/`, não mais do `unpkg.com` |
 | Prerender | o HTML já renderizado vira o conteúdo real da página; o template fica num `<template>` e o script assume ao carregar |
+| Versão dos scripts | cada página pede os scripts e estilos do site pela versão do conteúdo (`support.js?v=1a2b3c…`); o CDN e os navegadores guardam `.js` e `.css` por horas, e sem a versão uma página nova rodaria com o script da publicação anterior |
 | URLs do template | no template guardado, `href="{{ … }}"` e `src="{{ … }}"` trocam de nome (`data-dc-link`, `data-dc-source`) para o Google não rastrear `/blog/{{`; o script devolve os nomes ao carregar |
 
 O prerender precisa de um navegador, então é feito na publicação, não no build:
@@ -134,6 +135,7 @@ tests/
 - O endpoint de e-mail do contato (mudança futura) só é publicado junto com o `mailUrl` do formulário, e sem credenciais
 - Toda página está prerenderizada, sem `{{ }}` no HTML visível
 - Nenhum atributo de URL (`href`, `src`) do HTML publicado guarda um placeholder `{{ }}`
+- Toda página referencia os scripts e estilos do site pela versão do conteúdo (`?v=`)
 - Título (até 60) e descrição (70 a 155) estão no `<head>`, com canonical
 - Nenhum link interno termina em `index.html`
 - Os dados estruturados são JSON válido e cobrem todas as páginas

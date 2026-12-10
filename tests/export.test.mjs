@@ -201,7 +201,7 @@ test(`measurement is installed behind consent (${ENV})`, () => {
   assert.doesNotMatch(src, /__SITE_ENV__/, "build marker left in analytics.js");
   assert.match(src, new RegExp(`const SITE_ENV = "${ENV === "dsv" ? "dsv" : "prd"}"`));
   assert.match(src, /analytics_storage: "denied"/, "consent must default to denied");
-  const without = sitePages().filter((p) => !/<script src="(\.\/|(\.\.\/)+)analytics\.js" defer><\/script>/.test(read(p)));
+  const without = sitePages().filter((p) => !/<script src="(\.\/|(\.\.\/)+)analytics\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(read(p)));
   assert.deepEqual(without, [], "pages without the measurement script");
   for (const page of sitePages())
     assert.doesNotMatch(read(page), /googletagmanager\.com|google-analytics\.com/, `${page} loads Google before consent`);
@@ -242,6 +242,27 @@ test("every page is prerendered: real HTML, no template placeholders", () => {
   }
   assert.deepEqual(notPrerendered, [], "pages without an up-to-date snapshot: run `npm run prerender`");
   assert.deepEqual(placeholders, []);
+});
+
+// The CDN and the browsers keep .js and .css for hours; the pages are never
+// cached. A page must therefore name the exact version of each script and style
+// it was built with, or it runs with the files of the previous publication.
+test("pages reference the site's scripts and styles by content version", () => {
+  const problems = [];
+  let checked = 0;
+  for (const page of sitePages()) {
+    for (const m of read(page).matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"{]+\.(?:js|css))(\?v=([0-9a-f]+))?"/g)) {
+      const [, ref, , v] = m;
+      if (/^(?:[a-z]+:)?\/\//i.test(ref)) continue;
+      const target = normalize(join(OUT, dirname(page), ref));
+      if (!existsSync(target)) continue; // reported by the test of local references
+      checked += 1;
+      const expected = createHash("sha256").update(readFileSync(target)).digest("hex").slice(0, 10);
+      if (v !== expected) problems.push(`${page}: ${ref} is ${v ? "at another version" : "not versioned"}`);
+    }
+  }
+  assert.ok(checked > 200, `too few references checked (${checked})`);
+  assert.deepEqual([...new Set(problems)].slice(0, 10), []);
 });
 
 // A crawler takes href="{{ u.href }}" in the stored template for a real link
