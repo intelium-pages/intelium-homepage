@@ -159,13 +159,29 @@ export function transformPage(html, route, cfg) {
 // 6. The rendered page becomes the real HTML. The template moves into an inert
 //    <template>; a tiny script puts it back for the runtime and removes the
 //    prerendered copy as soon as the live render is in place.
-const BOOT = `(function(){var t=document.getElementById("dc-src");if(!t)return;var x=t.content.querySelector("x-dc");t.parentNode.insertBefore(x,t);t.remove();function done(){var r=document.getElementById("dc-root");if(!r||!r.firstChild)return false;var p=document.getElementById("dc-pre");if(p)p.remove();Array.prototype.forEach.call(document.querySelectorAll("style[data-dc-pre]"),function(s){s.remove()});return true}var o=new MutationObserver(function(){if(done())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})})();`;
+//
+//    Crawlers read the stored template as text: an attribute such as
+//    href="{{ u.href }}" is taken for a link and requested as /blog/{{ (a 404 in
+//    Search Console). While the template is inert, URL attributes that hold a
+//    placeholder get another name, one that does not end in href= or src=; the
+//    boot script gives them their names back before the runtime sees the template.
+const INERT_URL_ATTRS = { href: "data-dc-link", src: "data-dc-source" };
+const inertUrls = (template) =>
+  template.replace(/(\s)(href|src)(="\{\{)/g, (_m, space, name, rest) => `${space}${INERT_URL_ATTRS[name]}${rest}`);
+// The runtime also fetches the page again and reads the template from the raw
+// text, so the names are given back there too. If a new runtime no longer has
+// this exact line, nothing is renamed and the tests point it out.
+const RAW_TEMPLATE = "if (raw?.template) runtime.updateHtml(rootName, raw.template);";
+const RAW_TEMPLATE_RESTORED = `if (raw?.template) runtime.updateHtml(rootName, raw.template${Object.entries(INERT_URL_ATTRS)
+  .map(([name, inert]) => `.replace(/(\\s)${inert}(="\\{\\{)/g, "$1${name}$2")`)
+  .join("")});`;
+const BOOT = `(function(){var t=document.getElementById("dc-src");if(!t)return;var x=t.content.querySelector("x-dc");var m=${JSON.stringify(INERT_URL_ATTRS)};Object.keys(m).forEach(function(a){Array.prototype.forEach.call(x.querySelectorAll("["+m[a]+"]"),function(e){e.setAttribute(a,e.getAttribute(m[a]));e.removeAttribute(m[a])})});t.parentNode.insertBefore(x,t);t.remove();function done(){var r=document.getElementById("dc-root");if(!r||!r.firstChild)return false;var p=document.getElementById("dc-pre");if(p)p.remove();Array.prototype.forEach.call(document.querySelectorAll("style[data-dc-pre]"),function(s){s.remove()});return true}var o=new MutationObserver(function(){if(done())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true})})();`;
 
-export function injectSnapshot(html, snap) {
+export function injectSnapshot(html, snap, { inert = false } = {}) {
   const open = html.indexOf("<x-dc>");
   const close = html.lastIndexOf("</x-dc>");
   if (open === -1 || close === -1) return html;
-  const template = html.slice(open, close + 7);
+  const template = inert ? inertUrls(html.slice(open, close + 7)) : html.slice(open, close + 7);
   const styles = snap.styles.map((css) => `<style data-dc-pre>${css}</style>`).join("\n");
   const body =
     `<div id="dc-pre" data-${PRERENDER_MARK}="${snap.hash.slice(0, 12)}">${snap.body}</div>\n` +
@@ -179,7 +195,7 @@ export const snapshotPath = (page) => join(PRERENDER_DIR, page.replace(/index\.h
 // rendered by scripts/prerender.mjs.
 export function transformSite(outDir, { inject = true } = {}) {
   const cfg = { meta: readJson("seo/meta.json"), schema: readJson("seo/schema.json") };
-  const stats = { pages: 0, prerendered: 0, stale: [], vendor: false };
+  const stats = { pages: 0, prerendered: 0, stale: [], vendor: false, inertUrls: false };
 
   const support = join(outDir, "support.js");
   let js = readFileSync(support, "utf8");
@@ -189,6 +205,15 @@ export function transformSite(outDir, { inject = true } = {}) {
   }
   stats.vendor = !VENDOR.some(([cdn]) => js.includes(cdn));
   const runtime = sha(js);
+  // After the hash: the snapshots depend on what the runtime renders, and this
+  // change (see inertUrls) does not alter it.
+  if (inject) {
+    if (js.includes(RAW_TEMPLATE)) {
+      js = js.replace(RAW_TEMPLATE, () => RAW_TEMPLATE_RESTORED);
+      writeFileSync(support, js);
+    }
+    stats.inertUrls = js.includes(RAW_TEMPLATE_RESTORED);
+  }
 
   for (const page of sitePages(outDir)) {
     const file = join(outDir, page);
@@ -201,7 +226,7 @@ export function transformSite(outDir, { inject = true } = {}) {
       const snapFile = snapshotPath(page);
       const snap = existsSync(snapFile) ? JSON.parse(readFileSync(snapFile, "utf8")) : null;
       if (snap && snap.hash === hash) {
-        html = injectSnapshot(html, snap);
+        html = injectSnapshot(html, snap, { inert: stats.inertUrls });
         stats.prerendered += 1;
       } else stats.stale.push(routeOf(page));
     }

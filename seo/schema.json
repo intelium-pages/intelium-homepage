@@ -3,6 +3,7 @@
     "@type": "Organization",
     "@id": "https://intelium.ai/#organization",
     "name": "Intelium",
+    "alternateName": "Intelium Data Streaming",
     "url": "https://intelium.ai/",
     "description": {
       "pt": "Consultoria de Data Streaming especializada em Confluent e Apache Kafka.",
@@ -12,7 +13,9 @@
       "https://www.linkedin.com/company/inteliumai/",
       "https://www.youtube.com/@inteliumai",
       "https://www.instagram.com/inttelium/"
-    ]
+    ],
+    "areaServed": ["BR", "Latin America"],
+    "knowsAbout": ["Apache Kafka", "Confluent", "Data Streaming", "Streamhouse", "Real-Time AI", "Apache Flink", "Event-Driven Architecture"]
   },
   "serviceType": {
     "pt": "Consultoria Confluent e Apache Kafka",

@@ -12,7 +12,7 @@
 <x-dc>
 <helmet>
 <title>Intelium · Centro de excelência em Data Streaming, Apache Kafka e Confluent</title>
-<meta name="description" content="Centro de excelência em Data Streaming, com sede em São Paulo. Arquitetura, implantação e operação de Apache Kafka e Confluent para Real-Time AI. Parceira IBM especializada em IBM Confluent.">
+<meta name="description" content="Centro de excelência em Data Streaming, com sede em São Paulo. Arquitetura, implantação e operação de Apache Kafka, Confluent e Streamhouse para Real-Time AI. Parceira IBM especializada em IBM Confluent.">
 <link rel="canonical" href="https://intelium.ai/">
 <link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/">
 <link rel="alternate" hreflang="en" href="https://intelium.ai/en/">
@@ -21,12 +21,12 @@
 <meta property="og:site_name" content="Intelium">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Intelium · Centro de excelência em Data Streaming, Apache Kafka e Confluent">
-<meta property="og:description" content="Centro de excelência em Data Streaming, com sede em São Paulo. Arquitetura, implantação e operação de Apache Kafka e Confluent para Real-Time AI. Parceira IBM especializada em IBM Confluent.">
+<meta property="og:description" content="Centro de excelência em Data Streaming, com sede em São Paulo. Arquitetura, implantação e operação de Apache Kafka, Confluent e Streamhouse para Real-Time AI. Parceira IBM especializada em IBM Confluent.">
 <meta property="og:url" content="https://intelium.ai/">
 <meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.lang='pt-BR'</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Intelium","url":"https://intelium.ai/","description":"Consultoria de Data Streaming especializada em Confluent e Apache Kafka.","logo":"https://intelium.ai/assets/ui/logo.png","email":"contato@intelium.ai","telephone":"+55-11-2844-8000","address":{"@type":"PostalAddress","streetAddress":"Av. Pres. Juscelino Kubitschek, 2041, Bloco B","addressLocality":"São Paulo","addressRegion":"SP","addressCountry":"BR"},"areaServed":"Latin America","knowsAbout":["Data Streaming","Apache Kafka","Confluent","Apache Flink","Real-Time AI","Event-Driven Architecture"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://intelium.ai/#organization","name":"Intelium","alternateName":"Intelium Data Streaming","url":"https://intelium.ai/","description":"Consultoria de Data Streaming especializada em Confluent e Apache Kafka.","logo":"https://intelium.ai/assets/ui/logo.png","email":"contato@intelium.ai","telephone":"+55-11-2844-8000","address":{"@type":"PostalAddress","streetAddress":"Av. Pres. Juscelino Kubitschek, 2041, Bloco B","addressLocality":"São Paulo","addressRegion":"SP","addressCountry":"BR"},"areaServed":["BR","Latin America"],"knowsAbout":["Apache Kafka","Confluent","Data Streaming","Streamhouse","Real-Time AI","Apache Flink","Event-Driven Architecture"],"sameAs":["https://www.linkedin.com/company/inteliumai/","https://www.youtube.com/@inteliumai","https://www.instagram.com/inttelium/"]}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="./assets/ds/styles.css">
 
@@ -108,7 +108,8 @@ svg[viewBox="0 0 1200 540"] text{display:none}
 <span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">São Paulo · Global</span>
 </div>
 </div>
-<div style="position:relative;max-width:1280px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 56px;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) .7s both">{{ heroDiagram }}</div>
+<div style="position:relative;max-width:1280px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 56px;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) .7s both">{{ heroDiagram }}
+<p style="margin:20px auto 0;max-width:760px;text-align:center;font-size:15px;line-height:1.6;color:var(--color-neutral-300)"><strong style="font-weight:500;color:var(--color-text)">Streamhouse</strong>: streaming e lakehouse na mesma plataforma. O mesmo dado serve o tempo real e o histórico, pronto para IA, analytics e aplicações.</p></div>
 </header>
 
 <div style="overflow:hidden;padding:20px 0;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat;mask-image:linear-gradient(to right,transparent,black 120px calc(100% - 120px),transparent)">
@@ -387,7 +388,7 @@ class Component extends DCLogic {
       h('line', { key: k(), x1, x2: x1, y1: y - 5, y2: y + 5, style: thin }),
       h('line', { key: k(), x1: x2, x2, y1: y - 5, y2: y + 5, style: thin }),
       h('text', { key: k(), x: (x1 + x2) / 2, y: y - 8, textAnchor: 'middle', style: lbl }, text)];
-    els.push(...dim(250, 600, 44, 'PIPELINE DE DADOS'), ...dim(250, 600, 512, 'PIPELINE DE DADOS'), ...dim(660, 1130, 18, 'FLUXO DE INTELIGÊNCIA EM TEMPO REAL'), ...dim(760, 1020, 528, 'ATIVAÇÃO DOS NÓS'));
+    els.push(...dim(250, 600, 44, 'EVENTOS EM MOVIMENTO'), ...dim(250, 600, 512, 'APACHE KAFKA · FLINK'), ...dim(690, 950, 84, 'STREAMING + LAKEHOUSE'), ...dim(690, 950, 474, 'UMA SÓ PLATAFORMA'), ...dim(1000, 1180, 128, 'IA · ANALYTICS · APPS'));
     // streams
     const ys = Array.from({ length: 12 }, (_, i) => 70 + i * (400 / 11));
     const paths = ys.map(y => { const ey = cy + (y - cy) * 0.13; return `M0 ${y.toFixed(1)} C 330 ${y.toFixed(1)}, 360 ${ey.toFixed(1)}, 640 ${ey.toFixed(1)}`; });
@@ -408,30 +409,40 @@ class Component extends DCLogic {
       h('rect', { width: 116, height: 38, rx: 8, style: { fill: 'var(--color-surface)', stroke: 'var(--color-accent-700)', strokeWidth: 1 } }),
       h('circle', { cx: 20, cy: 19, r: 4, style: { fill: 'var(--color-accent)', animation: 'npulse 1.6s ease-in-out infinite' } }),
       h('text', { x: 34, y: 24, style: { fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 500, fill: 'var(--color-text)' } }, 'Confluent')));
-    // arrows into network
+    // arrows into the streamhouse
     [-36, -18, 0, 18, 36].forEach(dy => { const y = cy + dy;
-      els.push(h('line', { key: k(), x1: 606, x2: 650, y1: y, y2: y, style: { stroke: 'var(--color-accent-300)', strokeWidth: 1.2, opacity: .8 } }));
-      els.push(h('polyline', { key: k(), points: `644,${y - 4} 651,${y} 644,${y + 4}`, style: { fill: 'none', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } })); });
-    // network
-    const layers = [{ x: 700, n: 2, sp: 180 }, { x: 800, n: 5, sp: 72 }, { x: 900, n: 7, sp: 62 }, { x: 1000, n: 5, sp: 72 }, { x: 1100, n: 3, sp: 84 }]
+      els.push(h('line', { key: k(), x1: 606, x2: 684, y1: y, y2: y, style: { stroke: 'var(--color-accent-300)', strokeWidth: 1.2, opacity: .8 } }));
+      els.push(h('polyline', { key: k(), points: `678,${y - 4} 685,${y} 678,${y + 4}`, style: { fill: 'none', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } })); });
+    // streamhouse: roof + body, a stream (log) on top and tables below
+    const hx = 690, hw = 260, hTop = 200, hBot = 440, mid = hx + hw / 2;
+    els.push(h('rect', { key: k(), x: hx, y: hTop, width: hw, height: hBot - hTop, style: { fill: 'var(--color-surface)', stroke: 'var(--color-accent-700)', strokeWidth: 1 } }));
+    els.push(h('polygon', { key: k(), points: `${hx - 20},${hTop} ${mid},104 ${hx + hw + 20},${hTop}`, style: { fill: 'var(--color-surface)', stroke: 'var(--color-accent-300)', strokeWidth: 1.2, strokeLinejoin: 'round' } }));
+    els.push(h('text', { key: k(), x: mid, y: 174, textAnchor: 'middle', style: { fontFamily: 'var(--font-body)', fontSize: 17, fontWeight: 500, letterSpacing: '.02em', fill: 'var(--color-text)' } }, 'Streamhouse'));
+    els.push(h('text', { key: k(), x: hx + 12, y: 221, style: lbl }, 'TEMPO REAL'));
+    Array.from({ length: 12 }, (_, i) => els.push(h('rect', { key: k(), x: hx + 12 + i * 20, y: 229, width: 16, height: 14, rx: 2, style: { fill: 'var(--color-accent-200)', animation: `npulse 2.4s ease-in-out ${(i * 0.2).toFixed(1)}s infinite` } })));
+    els.push(h('line', { key: k(), x1: mid, x2: mid, y1: 248, y2: 262, style: { stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } }),
+      h('polyline', { key: k(), points: `${mid - 4},257 ${mid},263 ${mid + 4},257`, style: { fill: 'none', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } }));
+    els.push(h('text', { key: k(), x: hx + 12, y: 281, style: lbl }, 'HISTÓRICO'));
+    const tx = hx + 12, ty = 289, tw = hw - 24, hh = 20, rh = 29, cw = tw / 4;
+    els.push(h('rect', { key: k(), x: tx, y: ty, width: tw, height: hh, style: { fill: 'var(--color-accent-700)', opacity: .55 } }));
+    els.push(h('rect', { key: k(), x: tx, y: ty, width: tw, height: hh + rh * 4, style: { fill: 'none', stroke: 'var(--color-accent-700)', strokeWidth: 1 } }));
+    [0, 1, 2, 3].forEach(r => els.push(h('line', { key: k(), x1: tx, x2: tx + tw, y1: ty + hh + r * rh, y2: ty + hh + r * rh, style: { ...thin, stroke: 'var(--color-accent-700)' } })));
+    [1, 2, 3].forEach(c => els.push(h('line', { key: k(), x1: tx + c * cw, x2: tx + c * cw, y1: ty, y2: ty + hh + rh * 4, style: { ...thin, stroke: 'var(--color-accent-700)' } })));
+    [0, 1, 2, 3].forEach(c => els.push(h('rect', { key: k(), x: tx + c * cw + 10, y: ty + 8, width: 26, height: 4, rx: 2, style: { fill: 'var(--color-accent-100)', opacity: .9 } })));
+    [0, 1, 2, 3].forEach(r => [0, 1, 2, 3].forEach(c => els.push(h('rect', { key: k(), x: tx + c * cw + 10, y: ty + hh + r * rh + 12, width: 20 + ((r * 3 + c * 5) % 4) * 6, height: 4, rx: 2, style: { fill: 'var(--color-accent-300)', animation: `npulse 3.2s ease-in-out ${(r * 0.5 + c * 0.1).toFixed(1)}s infinite` } }))));
+    // consumers: a small model network fed by the streamhouse
+    const layers = [{ x: 1020, n: 3, sp: 84 }, { x: 1095, n: 4, sp: 64 }, { x: 1165, n: 2, sp: 120 }]
       .map(L => ({ ...L, ys: Array.from({ length: L.n }, (_, j) => cy + (j - (L.n - 1) / 2) * L.sp) }));
-    const edge = { stroke: 'var(--color-accent-300)', strokeWidth: 0.7, opacity: 0.22 };
-    layers[0].ys.forEach(y => els.push(h('line', { key: k(), x1: 652, y1: cy, x2: layers[0].x, y2: y, style: edge })));
+    const edge = { stroke: 'var(--color-accent-300)', strokeWidth: 0.7, opacity: 0.3 };
+    layers[0].ys.forEach(y => els.push(h('line', { key: k(), x1: hx + hw, y1: cy, x2: layers[0].x, y2: y, style: { ...edge, opacity: .6 } })));
     for (let l = 0; l < layers.length - 1; l++) layers[l].ys.forEach(y1 => layers[l + 1].ys.forEach(y2 => els.push(h('line', { key: k(), x1: layers[l].x, y1, x2: layers[l + 1].x, y2, style: edge }))));
-    layers[4].ys.forEach(y => { els.push(h('line', { key: k(), x1: 1112, x2: 1168, y1: y, y2: y, style: { stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } }));
-      els.push(h('polyline', { key: k(), points: `1162,${y - 4} 1170,${y} 1162,${y + 4}`, style: { fill: 'none', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } })); });
     layers.forEach((L, li) => L.ys.forEach((y, j) => {
       const delay = (li * 0.35 + j * 0.04).toFixed(2) + 's', anim = `npulse 2.8s ease-in-out ${delay} infinite`;
-      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 24, style: { fill: 'url(#hsGlow)', animation: anim } }));
-      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 10, style: { fill: 'var(--color-bg)', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } }));
-      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 6, style: { fill: 'var(--color-accent-200)', animation: anim } }));
+      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 22, style: { fill: 'url(#hsGlow)', animation: anim } }));
+      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 9, style: { fill: 'var(--color-bg)', stroke: 'var(--color-accent-300)', strokeWidth: 1.2 } }));
+      els.push(h('circle', { key: k(), cx: L.x, cy: y, r: 5, style: { fill: 'var(--color-accent-200)', animation: anim } }));
     }));
-    // leaders
-    const leader = (x1, y1, x2, y2, text, anchor) => [h('line', { key: k(), x1, y1, x2, y2, style: thin }), h('text', { key: k(), x: x1 + (anchor === 'end' ? -6 : 6), y: y1 + 4, textAnchor: anchor || 'start', style: lbl }, text)];
-    els.push(...leader(1036, 100, 1008, 128, 'ENTRADA DA IA'), ...leader(1036, 440, 1008, 412, 'ENTRADA DA IA'));
-    els.push(h('line', { key: k(), x1: 1188, x2: 1188, y1: 96, y2: 444, style: thin }),
-      h('text', { key: k(), x: 1196, y: cy, textAnchor: 'middle', transform: `rotate(90 1196 ${cy})`, style: lbl }, 'INTELIGÊNCIA EM TEMPO REAL'));
-    this._hero = h('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Fluxos de eventos convergindo no Kafka e alimentando um modelo de IA em tempo real', style: { display: 'block', height: 'auto', overflow: 'visible' } }, ...els);
+    this._hero = h('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Streamhouse: fluxos de eventos convergem na Confluent, ficam disponíveis em tempo real e como histórico na mesma plataforma e alimentam IA, analytics e aplicações em tempo real', style: { display: 'block', height: 'auto', overflow: 'visible' } }, ...els);
     return this._hero;
   }
   caseVals() {
