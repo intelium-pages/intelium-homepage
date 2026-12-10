@@ -11,9 +11,10 @@
 // (Google Analytics 4 behind a consent notice), referenced by every page, and,
 // in production only, the Google Search Console verification file.
 
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join, relative } from "node:path";
+import { dirname, join, normalize, relative } from "node:path";
 import { transformSite } from "./site-transform.mjs";
 
 const OUT = fileURLToPath(new URL("../out/", import.meta.url));
@@ -137,3 +138,33 @@ if (env !== "dsv") {
     `postbuild: test build (SITE_ENV=dsv), noindex added to ${changed} pages, robots.txt set to Disallow, ${forms}.`,
   );
 }
+
+// Last step, after everything above has written its files: every page asks for
+// the site's own scripts and styles by content version (support.js?v=1a2b3c…).
+// The CDN and the browsers keep .js and .css for hours, while the pages are
+// never cached. Without the version, a page published now can run with the
+// script published last time (as on 2026-12-10, when the new pages met the
+// cached support.js and lost links and images until the cache expired).
+const versions = new Map();
+const versionOf = (file) => {
+  if (!versions.has(file)) versions.set(file, existsSync(file) ? createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10) : null);
+  return versions.get(file);
+};
+let versioned = 0;
+for (const file of pages) {
+  const html = readFileSync(file, "utf8");
+  const out = html.replace(
+    /(<(?:script|link)\b[^>]*?\s(?:src|href)=")([^"?#{]+\.(?:js|css))(")/g,
+    (m, before, ref, after) => {
+      if (/^(?:[a-z]+:)?\/\//i.test(ref) || ref.includes("_next/")) return m;
+      const target = ref.startsWith("/") ? join(OUT, ref.slice(BASE_PATH.length)) : normalize(join(dirname(file), ref));
+      const v = target.startsWith(OUT) ? versionOf(target) : null;
+      return v ? `${before}${ref}?v=${v}${after}` : m;
+    },
+  );
+  if (out !== html) {
+    writeFileSync(file, out);
+    versioned += 1;
+  }
+}
+console.log(`postbuild: scripts and styles referenced by content version on ${versioned} pages.`);
