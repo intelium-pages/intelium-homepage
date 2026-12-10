@@ -209,6 +209,23 @@ test(`measurement is installed behind consent (${ENV})`, () => {
   assert.equal(existsSync(join(OUT, "google7123c91c7fc011d3.html")), ENV !== "dsv");
 });
 
+// Future change, switched off today: the endpoint is published only when
+// lead-api.js is set to call it (mailUrl), and then only in production.
+test(`the contact e-mail endpoint is published only when the form uses it, without credentials (${ENV})`, () => {
+  const enabled = /mailUrl: '\/api\/contato-email\.php'/.test(read("lead-api.js"));
+  assert.equal(existsSync(join(OUT, "api", "contato-email.php")), enabled && ENV !== "dsv", "the endpoint and mailUrl in lead-api.js must be switched on together");
+  const configs = walk(OUT).map(rel).filter((f) => /config(\.example)?\.php$/.test(f));
+  assert.deepEqual(configs, [], "credentials file (or its template) in the export");
+  const src = read("lead-api.js");
+  assert.match(src, /mailUrl: '(\/api\/contato-email\.php)?'/, "mailUrl missing in lead-api.js");
+  assert.ok(src.includes("/^(www\\.)?intelium\\.ai$/.test(location.hostname)"), "the e-mail call must be limited to the production host");
+  if (enabled && ENV !== "dsv") {
+    const php = read("api/contato-email.php");
+    assert.doesNotMatch(php, /client_secret'\s*=>\s*'[^']+'/, "a secret is written in the endpoint");
+    assert.match(php, /intelium-mail\.config\.php/, "the endpoint must read its credentials from outside public_html");
+  }
+});
+
 // The part of a page a crawler reads without running JavaScript: everything
 // except the runtime's template and the scripts.
 const visible = (html) => html.replace(/<template id="dc-src">[\s\S]*<\/template>/, "").replace(/<script[\s\S]*?<\/script>/g, "");
@@ -225,6 +242,18 @@ test("every page is prerendered: real HTML, no template placeholders", () => {
   }
   assert.deepEqual(notPrerendered, [], "pages without an up-to-date snapshot: run `npm run prerender`");
   assert.deepEqual(placeholders, []);
+});
+
+// A crawler takes href="{{ u.href }}" in the stored template for a real link
+// and requests /blog/{{ (404). The build renames those attributes.
+test("no URL attribute holds a template placeholder in the published HTML", () => {
+  const leaking = [];
+  for (const page of sitePages()) {
+    const found = read(page).match(/(?:href|src|action|poster|srcset)=["']\{\{[^"']*["']/g);
+    if (found) leaking.push(`${page}: ${[...new Set(found)].join(" ").trim()}`);
+  }
+  assert.deepEqual(leaking, []);
+  assert.match(read("blog/index.html"), /data-dc-link="\{\{/, "the template lost its links");
 });
 
 test("title, description and canonical are in <head>, within the size limits", () => {

@@ -46,5 +46,8 @@ intelium-site.zip
 # oh-my-claudecode local state
 .omc/
 
+# credenciais do endpoint de e-mail: vivem só no servidor da Hostinger
+intelium-mail.config.php
+
 # exportação nova do site, aplicada por `npm run publicar:teste`
 .export/

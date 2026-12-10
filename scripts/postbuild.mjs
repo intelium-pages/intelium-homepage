@@ -11,7 +11,7 @@
 // (Google Analytics 4 behind a consent notice), referenced by every page, and,
 // in production only, the Google Search Console verification file.
 
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 import { transformSite } from "./site-transform.mjs";
@@ -61,7 +61,8 @@ const seo = transformSite(OUT);
 console.log(
   `postbuild: ${seo.pages} pages transformed, ${seo.prerendered} prerendered` +
     (seo.stale.length ? `, ${seo.stale.length} WITHOUT an up-to-date snapshot (run: npm run prerender)` : "") +
-    `, React ${seo.vendor ? "served from /vendor/" : "still loaded from the CDN"}.`,
+    `, React ${seo.vendor ? "served from /vendor/" : "still loaded from the CDN"}` +
+    `, template URLs ${seo.inertUrls ? "hidden from crawlers" : "LEFT AS href=\"{{ }}\" (runtime not recognised)"}.`,
 );
 
 // Measurement: out/analytics.js, loaded by every page. Site pages use a relative
@@ -86,6 +87,18 @@ for (const file of pages) {
   measured += 1;
 }
 if (env !== "dsv") copyFileSync(join(SITE_SRC, SEARCH_CONSOLE_FILE), join(OUT, SEARCH_CONSOLE_FILE));
+
+// FUTURE CHANGE, switched off: contact e-mails (copy to comercial@intelium.ai +
+// thank-you to the visitor), sent by a PHP script that only production can run
+// (Hostinger serves PHP, GitHub Pages does not). Today the form only writes to
+// Neon. To switch on, follow "Mudança futura" in the README: set this to true
+// and fill mailUrl in lead-api.js (the tests require the two to agree).
+const PUBLISH_MAIL_ENDPOINT = false;
+const MAIL_ENDPOINT = "contato-email.php";
+if (PUBLISH_MAIL_ENDPOINT && env !== "dsv") {
+  mkdirSync(join(OUT, "api"), { recursive: true });
+  copyFileSync(join(SITE_SRC, MAIL_ENDPOINT), join(OUT, "api", MAIL_ENDPOINT));
+}
 console.log(`postbuild: measurement script added to ${measured} pages.`);
 
 if (env !== "dsv") {

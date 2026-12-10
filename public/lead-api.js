@@ -5,6 +5,10 @@
   var CFG = window.INTELIUM_LEADS = window.INTELIUM_LEADS || {
     // Quando preenchido, o site envia pelo Cloudflare Worker (recomendado) e ignora o Data API.
     workerUrl: '',
+    // MUDANÇA FUTURA (desligado): e-mails do formulário de contato (cópia para comercial@intelium.ai +
+    // agradecimento ao visitante). Vazio = não envia e-mail; o contato só é gravado no Neon.
+    // Para ligar: '/api/contato-email.php', depois de configurar o servidor (README do repositório).
+    mailUrl: '',
     dataApi: 'https://ep-fragrant-wind-b4p39gso.apirest.c-6.us-east-2.aws.neon.tech/neondb/rest/v1',
     authUrl: 'https://ep-fragrant-wind-b4p39gso.neonauth.c-6.us-east-2.aws.neon.tech/neondb/auth'
   };
@@ -83,10 +87,24 @@
     }).catch(function () { return { ok: false, status: 0 }; });
   }
 
+  // Depois de gravar um contato, pede ao servidor os e-mails. Só no site de produção
+  // (o teste e o protótipo não têm o script). Falha em silêncio: o contato já está gravado.
+  function notify(row) {
+    if (!CFG.mailUrl || !/^(www\.)?intelium\.ai$/.test(location.hostname)) return;
+    var body = {};
+    ['nome', 'email', 'empresa', 'cargo', 'assunto', 'mensagem', 'idioma', 'pagina'].forEach(function (k) { body[k] = row[k] == null ? null : row[k]; });
+    try {
+      fetch(CFG.mailUrl, { method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+    } catch (e) {}
+  }
+
   function submitLead(table, fields) {
     if (isPersonal(fields.email)) return Promise.resolve({ ok: false, personal: true });
     var row = context(); for (var k in fields) row[k] = fields[k];
-    return CFG.workerUrl ? viaWorker(table, row) : insert(table, row);
+    return (CFG.workerUrl ? viaWorker(table, row) : insert(table, row)).then(function (r) {
+      if (r.ok && !r.duplicate && table === 'contatos') notify(row);
+      return r;
+    });
   }
   window.InteliumLeads = { submit: submitLead, context: context, isPersonal: isPersonal, personalMsg: personalMsg };
 

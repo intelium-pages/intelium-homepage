@@ -54,6 +54,7 @@ As páginas em `public/` ficam como o Claude Design exportou: um template que um
 | `<head>` | título, meta, canonical, hreflang, CSS e JSON-LD saem do `<body>` e vão para o `<head>` |
 | React | servido de `/vendor/`, não mais do `unpkg.com` |
 | Prerender | o HTML já renderizado vira o conteúdo real da página; o template fica num `<template>` e o script assume ao carregar |
+| URLs do template | no template guardado, `href="{{ … }}"` e `src="{{ … }}"` trocam de nome (`data-dc-link`, `data-dc-source`) para o Google não rastrear `/blog/{{`; o script devolve os nomes ao carregar |
 
 O prerender precisa de um navegador, então é feito na publicação, não no build:
 
@@ -104,7 +105,8 @@ public/
   sitemap.xml
   .htaccess           404, compressão e cache na Hostinger
 scripts/
-  postbuild.mjs       bloqueia buscadores no build de teste
+  postbuild.mjs       bloqueia buscadores no build de teste; publica analytics e o endpoint de e-mail
+  site/               o que é do repositório e entra no site pelo build (analytics, Search Console, e-mail do contato)
   sync-site.mjs       troca o conteúdo de public/ por uma exportação nova
   site-transform.mjs  links, títulos, dados estruturados, head, React e prerender (roda no build)
   prerender.mjs       gera os snapshots de prerender (precisa de navegador)
@@ -129,12 +131,39 @@ tests/
 - A 404 existe e nunca é indexada
 - A indexação bate com o ambiente (liberada em produção, bloqueada no teste)
 - Cada ambiente grava os formulários no seu próprio banco; o teste nunca alcança o de produção
+- O endpoint de e-mail do contato (mudança futura) só é publicado junto com o `mailUrl` do formulário, e sem credenciais
 - Toda página está prerenderizada, sem `{{ }}` no HTML visível
+- Nenhum atributo de URL (`href`, `src`) do HTML publicado guarda um placeholder `{{ }}`
 - Título (até 60) e descrição (70 a 155) estão no `<head>`, com canonical
 - Nenhum link interno termina em `index.html`
 - Os dados estruturados são JSON válido e cobrem todas as páginas
 - O React vem do próprio site, com os arquivos esperados
 - Nada de fora do site vaza para `out/` (código-fonte, `CNAME`, `.dc.html`)
+
+## Mudança futura: e-mails do formulário de contato
+
+**Desligado.** Hoje o formulário de contato só grava no Neon; nenhum e-mail é enviado e o script abaixo não é publicado. O código está pronto para quando as configurações forem feitas. Para ligar:
+
+1. Microsoft 365: App registration no Entra ID com a permissão de aplicativo `Mail.Send` e consentimento de administrador, limitada à caixa `comercial@intelium.ai` por uma Application Access Policy. Se `intelium.ai` estiver no mesmo tenant dos outros sites do grupo, dá para reusar o aplicativo que eles já usam.
+2. Hostinger: criar `intelium-mail.config.php` uma pasta acima de `public_html`, a partir de `scripts/site/contato-email.config.example.php` (`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `GRAPH_SENDER`, `CONTACT_TO`).
+3. Repositório: `PUBLISH_MAIL_ENDPOINT = true` em `scripts/postbuild.mjs`.
+4. Claude Design: `mailUrl: '/api/contato-email.php'` no `lead-api.js` do projeto, e exportar.
+5. Publicar e conferir que `https://intelium.ai/api/contato-email.php` responde `{"ok":true,"configured":true,"storage":true}`; então fazer um envio de teste. Com `"storage":false` o script não consegue gravar os contadores de limite e recusa todos os envios.
+
+Em aberto para essa etapa: reCAPTCHA v3, como nos outros sites do grupo (carrega um script do Google antes do aceite de cookies), confirmar que a Hostinger executa PHP nesse tipo de publicação, e conferir qual IP o script enxerga (`REMOTE_ADDR`): se a Hostinger entregar o site por proxy ou CDN, todos os visitantes dividem o mesmo limite por IP e é preciso usar o cabeçalho do IP real.
+
+Como vai funcionar: quando um contato for gravado, o site de produção chama `/api/contato-email.php`, que envia pela caixa `comercial@intelium.ai` (Microsoft 365, via Microsoft Graph):
+
+1. a mensagem do visitante para a própria caixa, com `Reply-To` no e-mail dele (responder ao e-mail responde ao visitante);
+2. um agradecimento automático para o visitante (PT ou EN, conforme a página).
+
+O script fica em `scripts/site/contato-email.php` e o build só o publica em produção (`out/api/`). O site de teste e o protótipo não chamam esse endereço: o `lead-api.js` só o usa no host `intelium.ai`. Se o envio falhar, o visitante não percebe e o contato continua gravado no Neon.
+
+As credenciais **não ficam no repositório**. Na Hostinger, o arquivo `intelium-mail.config.php` fica uma pasta acima de `public_html` (modelo em `scripts/site/contato-email.config.example.php`), onde não é servido nem apagado a cada publicação. Ao lado dele o script cria `intelium-mail-data/` (contadores de limite, token em cache e `mail.log` com os erros de envio).
+
+No Microsoft 365 é preciso um App registration no Entra ID com a permissão de aplicativo `Mail.Send`, restrita à caixa `comercial@intelium.ai`. Para conferir a instalação: `https://intelium.ai/api/contato-email.php` deve responder `{"ok":true,"configured":true}`.
+
+Limites por hora: 10 envios por IP, 2 por e-mail de visitante e 40 no total.
 
 ## Medição (Google Analytics 4 e Search Console)
 
