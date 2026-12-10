@@ -102,7 +102,7 @@
     if (isPersonal(fields.email)) return Promise.resolve({ ok: false, personal: true });
     var row = context(); for (var k in fields) row[k] = fields[k];
     return (CFG.workerUrl ? viaWorker(table, row) : insert(table, row)).then(function (r) {
-      if (r.ok && table === 'contatos') notify(row);
+      if (r.ok && !r.duplicate && table === 'contatos') notify(row);
       return r;
     });
   }

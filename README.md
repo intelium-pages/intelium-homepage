@@ -148,9 +148,9 @@ tests/
 2. Hostinger: criar `intelium-mail.config.php` uma pasta acima de `public_html`, a partir de `scripts/site/contato-email.config.example.php` (`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `GRAPH_SENDER`, `CONTACT_TO`).
 3. Repositório: `PUBLISH_MAIL_ENDPOINT = true` em `scripts/postbuild.mjs`.
 4. Claude Design: `mailUrl: '/api/contato-email.php'` no `lead-api.js` do projeto, e exportar.
-5. Publicar e conferir que `https://intelium.ai/api/contato-email.php` responde `{"ok":true,"configured":true}`; então fazer um envio de teste.
+5. Publicar e conferir que `https://intelium.ai/api/contato-email.php` responde `{"ok":true,"configured":true,"storage":true}`; então fazer um envio de teste. Com `"storage":false` o script não consegue gravar os contadores de limite e recusa todos os envios.
 
-Em aberto para essa etapa: reCAPTCHA v3, como nos outros sites do grupo (carrega um script do Google antes do aceite de cookies), e confirmar que a Hostinger executa PHP nesse tipo de publicação.
+Em aberto para essa etapa: reCAPTCHA v3, como nos outros sites do grupo (carrega um script do Google antes do aceite de cookies), confirmar que a Hostinger executa PHP nesse tipo de publicação, e conferir qual IP o script enxerga (`REMOTE_ADDR`): se a Hostinger entregar o site por proxy ou CDN, todos os visitantes dividem o mesmo limite por IP e é preciso usar o cabeçalho do IP real.
 
 Como vai funcionar: quando um contato for gravado, o site de produção chama `/api/contato-email.php`, que envia pela caixa `comercial@intelium.ai` (Microsoft 365, via Microsoft Graph):
 

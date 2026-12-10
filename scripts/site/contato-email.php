@@ -12,7 +12,9 @@
 // variáveis de ambiente ou em intelium-mail.config.php, UMA PASTA ACIMA de
 // public_html, fora do alcance do navegador. Modelo: contato-email.config.example.php.
 //
-// GET  -> {"ok":true,"configured":true|false}   (para conferir a instalação)
+// GET  -> {"ok":true,"configured":true|false,"storage":true|false}   (para conferir a instalação)
+// O campo-armadilha do formulário (website) é tratado no navegador: quando vem
+// preenchido, o site nem grava o contato nem chama este endereço.
 // POST -> JSON {nome,email,empresa,cargo,assunto,mensagem,idioma,pagina}
 
 declare(strict_types=1);
@@ -108,7 +110,13 @@ function allow(array $cfg, string $key, int $max): bool
         }
     }
     $fh = @fopen($file, 'c+');
-    if (!$fh) return true; // sem onde contar, não bloqueia o visitante
+    if (!$fh) {
+        // Sem onde contar, não envia: o agradecimento vai para um endereço digitado
+        // pelo visitante, e sem limite o endereço viraria meio de spam. O contato
+        // continua gravado no Neon. O GET deste endereço mostra "storage": false.
+        error_log('intelium contato-email: pasta de dados sem escrita (' . data_dir($cfg) . '), envio recusado');
+        return false;
+    }
     flock($fh, LOCK_EX);
     $now = time();
     $hits = json_decode(stream_get_contents($fh) ?: '[]', true);
@@ -233,7 +241,7 @@ function thanks(string $lang, string $nome): array
 $cfg = load_config();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-if ($method === 'GET') respond(200, ['ok' => true, 'configured' => $cfg !== null]);
+if ($method === 'GET') respond(200, ['ok' => true, 'configured' => $cfg !== null, 'storage' => $cfg !== null && is_dir(data_dir($cfg)) && is_writable(data_dir($cfg))]);
 if ($method !== 'POST') respond(405, ['ok' => false, 'error' => 'method']);
 
 $origins = array_merge(ALLOWED_ORIGINS, is_array($cfg['allowed_origins'] ?? null) ? $cfg['allowed_origins'] : []);
@@ -244,7 +252,6 @@ $raw = file_get_contents('php://input', false, null, 0, 16001);
 if ($raw === false || strlen($raw) > 16000) respond(413, ['ok' => false, 'error' => 'too_large']);
 $b = json_decode($raw, true);
 if (!is_array($b)) respond(400, ['ok' => false, 'error' => 'bad_json']);
-if (!empty($b['website'])) respond(200, ['ok' => true]); // honeypot: finge sucesso
 
 $email = strtolower(line($b['email'] ?? null, 200));
 if (!preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/', $email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) respond(422, ['ok' => false, 'error' => 'invalid_email']);
