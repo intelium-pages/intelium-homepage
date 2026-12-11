@@ -78,8 +78,20 @@
         "answer": "Desenha a arquitetura de eventos, implanta e protege a plataforma, constrói os pipelines, migra sistemas legados e avalia ambientes que já estão em produção. Na Intelium, o mesmo time também dimensiona e fornece a licença."
       },
       {
+        "question": "Quem presta consultoria Confluent no Brasil?",
+        "answer": "A Intelium é uma consultoria brasileira de Data Streaming especializada em Confluent e Apache Kafka, parceira estratégica da Confluent e da IBM, com sede em São Paulo."
+      },
+      {
+        "question": "Qual a diferença entre Apache Kafka e Confluent?",
+        "answer": "Apache Kafka é o projeto open source de streaming de eventos. Confluent é a plataforma comercial construída sobre o Kafka, com conectores, Schema Registry, governança, Flink e suporte, em nuvem (Confluent Cloud) ou gerenciada pelo cliente (Confluent Platform)."
+      },
+      {
         "question": "A Intelium vende a licença Confluent?",
         "answer": "Sim. Montamos a proposta junto ao fabricante e a compra é feita via IBM ou TD Synnex, ou pelo marketplace da sua nuvem."
+      },
+      {
+        "question": "A Intelium atende Confluent Cloud e Confluent Platform?",
+        "answer": "Sim. Implantamos e avaliamos Confluent e Kafka em nuvem, on-prem ou híbrido, do sizing à operação."
       },
       {
         "question": "Vocês migram de IBM Event Streams e outras distribuições Kafka para Confluent?",
@@ -96,8 +108,20 @@
         "answer": "It designs the event architecture, deploys and secures the platform, builds the pipelines, migrates legacy systems and assesses environments already in production. At Intelium, the same team also sizes and supplies the license."
       },
       {
+        "question": "Who provides Confluent consulting in Brazil?",
+        "answer": "Intelium is a Brazilian Data Streaming consultancy specialized in Confluent and Apache Kafka, a strategic partner of Confluent and IBM, headquartered in São Paulo."
+      },
+      {
+        "question": "What is the difference between Apache Kafka and Confluent?",
+        "answer": "Apache Kafka is the open source event streaming project. Confluent is the commercial platform built on Kafka, with connectors, Schema Registry, governance, Flink and support, in the cloud (Confluent Cloud) or self-managed (Confluent Platform)."
+      },
+      {
         "question": "Does Intelium sell the Confluent license?",
         "answer": "Yes. We build the proposal with the vendor, and the purchase goes through IBM or TD Synnex, or through your cloud marketplace."
+      },
+      {
+        "question": "Does Intelium work with Confluent Cloud and Confluent Platform?",
+        "answer": "Yes. We deploy and assess Confluent and Kafka in the cloud, on-prem or hybrid, from sizing to operation."
       },
       {
         "question": "Do you migrate from IBM Event Streams and other Kafka distributions to Confluent?",
