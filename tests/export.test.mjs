@@ -292,7 +292,9 @@ test("title, description and canonical are in <head>, within the size limits", (
 });
 
 test("internal links use the clean URL, never /index.html", () => {
-  assert.deepEqual(sitePages().filter((p) => read(p).includes("index.html")), []);
+  // Addresses of other sites are theirs to name: articles link to documentation pages called index.html.
+  const own = (html) => html.replace(/https?:\/\/(?!intelium\.ai)[^\s"'<>)]+/g, "");
+  assert.deepEqual(sitePages().filter((p) => own(read(p)).includes("index.html")), []);
 });
 
 test("structured data is valid JSON and covers every page", () => {

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Apache Kafka: o coração do streaming moderno · Intelium Blog</title>
+<meta name="description" content="Por que as maiores empresas do mundo escolheram o Apache Kafka para processar trilhões de eventos em tempo real, e como ele funciona.">
+<link rel="canonical" href="https://intelium.ai/blog/apache-kafka-coracao-streaming/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/apache-kafka-coracao-streaming/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/apache-kafka-coracao-streaming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Apache Kafka: o coração do streaming moderno · Intelium Blog">
+<meta property="og:description" content="Por que as maiores empresas do mundo escolheram o Apache Kafka para processar trilhões de eventos em tempo real, e como ele funciona.">
+<meta property="og:url" content="https://intelium.ai/blog/apache-kafka-coracao-streaming/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Apache Kafka: o coração do streaming moderno","description":"Por que as maiores empresas do mundo escolheram o Apache Kafka para processar trilhões de eventos em tempo real, e como ele funciona.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/apache-kafka-coracao-streaming/","mainEntityOfPage":"https://intelium.ai/blog/apache-kafka-coracao-streaming/","datePublished":"2026-01-23","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/apache-kafka-o-cora%C3%A7%C3%A3o-do-streaming-moderno-ef0f7a5ac6e5"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Fundamentos</span><span class="tag tag-outline">Apache Kafka</span><span style="font-size:12px;color:var(--color-neutral-400)">4 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Apache Kafka: o coração do streaming moderno</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Entenda por que as maiores empresas do mundo escolheram Kafka para processar trilhões de eventos em tempo real.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-01-23">23 jan. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<p>Imagine que você está pedindo um Uber. Em milissegundos, o app precisa: encontrar sua localização, identificar motoristas próximos, calcular preços dinâmicos, processar seu pagamento e atualizar a posição do carro em tempo real. A Uber processa <strong>trilhões de mensagens e petabytes de dados por dia</strong> para fazer isso funcionar — e no centro dessa operação está o Apache Kafka.</p>
+<p>A resposta para esse desafio de escala está no <strong>Apache Kafka</strong>, a plataforma de streaming que se tornou o coração pulsante das arquiteturas de dados modernas. Criado pelo LinkedIn para resolver seus próprios desafios de escala, o Kafka hoje processa mais de <strong>1,1 trilhão de mensagens por dia</strong> globalmente e é utilizado por mais de <strong>150.000 organizações</strong>.</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>O que é Apache Kafka e por que ele revolucionou o processamento de dados</li><li>Como funciona a arquitetura básica do Kafka</li><li>Por que empresas como Netflix, Uber e LinkedIn dependem dele</li><li>Um exemplo prático para você começar hoje</li></ul>
+<h2>O que é Apache Kafka?</h2>
+<p>Apache Kafka é uma <strong>plataforma de streaming de eventos distribuída</strong> de código aberto, projetada para lidar com fluxos de dados em tempo real de forma confiável e escalável.</p>
+<p>Para entender melhor, pense no Kafka como um <strong>sistema postal ultramoderno</strong>. Em vez de cartas, ele transporta mensagens (eventos) entre sistemas. Mas diferente do correio tradicional, o Kafka:</p>
+<ul><li><strong>Nunca perde uma carta</strong>: todas as mensagens são persistidas em disco</li><li><strong>Permite múltiplos destinatários</strong>: uma mesma mensagem pode ser lida por vários consumidores</li><li><strong>Guarda histórico</strong>: você pode “voltar no tempo” e reprocessar mensagens antigas</li><li><strong>Escala infinitamente</strong>: de milhares a trilhões de mensagens por dia</li></ul>
+<figure><img src="../../assets/blog/oQCr091fPPCQnD2BMpyBdg.webp" width="779" height="300" loading="lazy" decoding="async" alt="Arquitetura de Apache Kafka Simplificada"><figcaption>Arquitetura de Apache Kafka Simplificada</figcaption></figure>
+<h2>Por que Kafka é Tão Importante?</h2>
+<p>O Kafka não é apenas mais uma ferramenta de mensageria. Ele representa uma <strong>mudança fundamental</strong> na forma como pensamos sobre dados: de batches para streams, de reativo para proativo.</p>
+<p><strong>Principais benefícios:</strong></p>
+<ul><li><strong>Alta Performance</strong>: Um único broker Kafka pode processar milhões de mensagens por segundo, usando I/O sequencial otimizado</li><li><strong>Durabilidade</strong>: Diferente de filas tradicionais, o Kafka persiste todas as mensagens em disco, permitindo replay e auditoria</li><li><strong>Desacoplamento</strong>: Produtores e consumidores não precisam se conhecer, tornando sistemas mais resilientes</li><li><strong>Escalabilidade Horizontal</strong>: Adicione mais brokers conforme sua demanda cresce, sem downtime</li></ul>
+<div class="tbl"><table><thead><tr><th>Empresa</th><th>Volume</th><th>Caso de Uso</th></tr></thead><tbody><tr><td>LinkedIn</td><td>1+ trilhão msgs/dia</td><td>Activity streams, métricas</td></tr><tr><td>Netflix</td><td>Bilhões eventos/dia</td><td>Personalização, recomendações</td></tr><tr><td>Uber</td><td>Petabytes/dia</td><td>Localização, pagamentos, matching</td></tr><tr><td>Spotify</td><td>Milhões eventos/seg</td><td>Analytics de streaming</td></tr></tbody></table></div>
+<h2>Como o Kafka Funciona</h2>
+<p>Para entender o Kafka, você precisa conhecer seus quatro componentes principais:</p>
+<h2>1. Producers (Produtores)</h2>
+<p>São as aplicações que <strong>enviam mensagens</strong> para o Kafka. Pode ser qualquer coisa: uma aplicação web registrando cliques, um sensor IoT enviando leituras, ou um banco de dados emitindo mudanças.</p>
+<pre><code>from confluent_kafka import Producer
+from data_gen.generators.financial import TransactionGenerator
+import json
+
+# Configuração do producer
+config = {
+    'bootstrap.servers': 'localhost:29092',
+    'client.id': 'banking-producer'
+}
+
+# Criar producer e gerador de dados
+producer = Producer(config)
+tx_gen = TransactionGenerator(seed=42)
+
+# Gerar transação bancária realista
+transaction = tx_gen.generate(account_id="ACC-12345")
+
+# Enviar mensagem
+producer.produce(
+    topic='banking.transactions',
+    key=transaction.account_id.encode('utf-8'),
+    value=json.dumps({
+        'transaction_id': transaction.transaction_id,
+        'account_id': transaction.account_id,
+        'type': transaction.transaction_type,  # PIX, TED, DOC, etc.
+        'amount': float(transaction.amount),
+        'direction': transaction.direction,
+        'timestamp': transaction.timestamp.isoformat()
+    })
+)
+
+# Garantir entrega
+producer.flush()
+print(f"Transação {transaction.transaction_type} enviada!")</code></pre>
+<h2>2. Topics (Tópicos)</h2>
+<p>Topics são <strong>categorias</strong> onde as mensagens são organizadas. Pense neles como pastas temáticas: pedidos, pagamentos, logs-erro. Cada topic pode ter múltiplas <strong>partições</strong> para distribuir a carga.</p>
+<figure><img src="../../assets/blog/gZCdmXEkLUCoruUQeJTHrw.webp" width="507" height="231" loading="lazy" decoding="async" alt="Partições de um tópico"><figcaption>Partições de um tópico</figcaption></figure>
+<h2>3. Consumers (Consumidores)</h2>
+<p>São as aplicações que <strong>leem mensagens</strong> dos topics. O diferencial do Kafka é que múltiplos consumidores podem ler o mesmo topic independentemente, sem “roubar” mensagens uns dos outros.</p>
+<pre><code>from confluent_kafka import Consumer
+import json
+
+# Configuração do consumer
+config = {
+    'bootstrap.servers': 'localhost:29092',
+    'group.id': 'banking-consumer-group',
+    'auto.offset.reset': 'earliest'
+}
+
+# Criar consumer
+consumer = Consumer(config)
+consumer.subscribe(['banking.transactions'])
+
+# Consumir transações bancárias
+while True:
+    msg = consumer.poll(timeout=1.0)
+    if msg is None:
+        continue
+    if msg.error():
+        print(f"Erro: {msg.error()}")
+    else:
+        transaction = json.loads(msg.value().decode('utf-8'))
+        print(f"Transação: {transaction['type']} - R$ {transaction['amount']:.2f}")</code></pre>
+<h2>4. Brokers</h2>
+<p>São os <strong>servidores</strong> que armazenam e distribuem as mensagens. Em produção, você terá múltiplos brokers formando um cluster para garantir alta disponibilidade.</p>
+<h2>Kafka vs Filas Tradicionais</h2>
+<p>Uma dúvida comum é: “Por que não usar RabbitMQ ou ActiveMQ?”. A diferença está no <strong>modelo fundamental</strong>:</p>
+<div class="tbl"><table><thead><tr><th>Aspecto</th><th>Kafka</th><th>Filas Tradicionais</th></tr></thead><tbody><tr><td>Retenção</td><td>Mensagens persistem por tempo configurado</td><td>Mensagens deletadas após consumo</td></tr><tr><td>Replay</td><td>✅ Pode reprocessar histórico</td><td>❌ Mensagem perdida após ack</td></tr><tr><td>Múltiplos Consumidores</td><td>✅ Cada consumer group lê independente</td><td>❌ Mensagem vai para um só consumer</td></tr><tr><td>Throughput</td><td>Milhões/seg por broker</td><td>Milhares/seg por broker</td></tr><tr><td>Melhor Para</td><td>Streaming, event sourcing, analytics</td><td>Tarefas assíncronas, RPC</td></tr></tbody></table></div>
+<h2>Boas Práticas para Iniciantes</h2>
+<h2>Faça</h2>
+<ul><li><strong>Comece com um cluster local</strong>: Use Docker para experimentar sem complicações</li><li><strong>Defina schemas desde o início</strong>: Use Avro ou JSON Schema para garantir qualidade dos dados</li><li><strong>Monitore consumer lag</strong>: Garanta que seus consumidores estão acompanhando os produtores</li></ul>
+<h2>Evite</h2>
+<ul><li><strong>Topics com muitas partições desnecessárias</strong>: Comece pequeno e escale conforme necessário</li><li><strong>Mensagens muito grandes</strong>: Kafka funciona melhor com mensagens de até 1MB</li><li><strong>Ignorar configurações de retenção</strong>: Configure quanto tempo manter mensagens para não estourar disco</li></ul>
+<h2>Conclusão</h2>
+<p>O Apache Kafka transformou a forma como empresas processam dados em tempo real. O que aprendemos:</p>
+<ol><li><strong>Kafka é uma plataforma de streaming</strong> que processa trilhões de eventos diariamente</li><li><strong>Diferente de filas tradicionais</strong>, ele persiste mensagens e permite replay</li><li><strong>A arquitetura</strong> baseia-se em producers, topics, consumers e brokers</li><li><strong>Empresas líderes</strong> como Netflix, Uber e LinkedIn dependem dele para operações críticas</li><li><strong>É acessível</strong>: Você pode começar com Docker localmente em minutos</li></ol>
+<h2>Recursos</h2>
+<ul><li><a href="https://kafka.apache.org/documentation/" target="_blank" rel="noopener">Documentação Apache Kafka</a></li><li><a href="https://developer.confluent.io/" target="_blank" rel="noopener">Confluent Developer</a></li><li><a href="https://www.confluent.io/resources/kafka-the-definitive-guide/" target="_blank" rel="noopener">Kafka: The Definitive Guide (O’Reilly)</a></li></ul>
+<h2>Referências</h2>
+<p>As estatísticas citadas neste artigo foram extraídas das seguintes fontes:</p>
+<ol><li><strong>1,1 trilhão de mensagens/dia globalmente</strong>: <a href="https://www.confluent.io/blog/apache-kafka-hits-1-1-trillion-messages-per-day-joins-the-4-comma-club/" target="_blank" rel="noopener">Confluent — Apache Kafka Hits 1.1 Trillion Messages Per Day</a></li><li><strong>150.000+ organizações usando Kafka</strong>: <a href="https://www.eweek.com/big-data-and-analytics/apache-kafka/" target="_blank" rel="noopener">eWEEK — Apache Kafka Gains Adoption</a></li><li><strong>Uber — Trilhões de mensagens e petabytes/dia</strong>: <a href="https://www.uber.com/blog/kafka/" target="_blank" rel="noopener">Uber Engineering Blog</a> — Uber descreve Kafka como “cornerstone of our technology stack”</li><li><strong>LinkedIn — 1+ trilhão msgs/dia</strong>: <a href="https://engineering.linkedin.com/apache-kafka/how-we_re-improving-and-advancing-kafka-linkedin" target="_blank" rel="noopener">LinkedIn Engineering — How We’re Improving Kafka</a></li><li><strong>Netflix — Bilhões de eventos/dia</strong>: <a href="https://medium.com/@abel.ncm/how-apache-kafka-powers-the-real-world-inside-netflix-uber-and-beyond-f8dc28cd2db4" target="_blank" rel="noopener">Medium — How Apache Kafka Powers Netflix, Uber, and Beyond</a></li></ol>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/apache-kafka-o-cora%C3%A7%C3%A3o-do-streaming-moderno-ef0f7a5ac6e5" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-01-23">23 jan. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('flow', 61), more: [{"href":"../../blog/arquitetura-kafka-brokers-topics-partitions-offsets/index.html","ck":"nodes","cs":62,"tag":"Arquitetura","meta":"12 min","t":"Arquitetura Kafka: brokers, topics, partitions e offsets","d":"Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência."},{"href":"../../blog/confluent-platform-ecossistema-enterprise-kafka/index.html","ck":"grid","cs":63,"tag":"Plataforma","meta":"10 min","t":"Confluent: o ecossistema enterprise para Apache Kafka","d":"Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos."},{"href":"../../blog/schema-registry-contratos-dados-avro/index.html","ck":"bars","cs":64,"tag":"Governança","meta":"9 min","t":"Data Contracts: o alicerce da governança em streaming","d":"Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>

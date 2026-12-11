@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Confluent: o ecossistema enterprise para Apache Kafka · Intelium Blog</title>
+<meta name="description" content="Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos.">
+<link rel="canonical" href="https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Confluent: o ecossistema enterprise para Apache Kafka · Intelium Blog">
+<meta property="og:description" content="Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos.">
+<meta property="og:url" content="https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Confluent: o ecossistema enterprise para Apache Kafka","description":"Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/","mainEntityOfPage":"https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/","datePublished":"2026-02-06","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/confluent-o-ecossistema-enterprise-para-apache-kafka-da7cb215cc48"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Plataforma</span><span class="tag tag-outline">Confluent</span><span style="font-size:12px;color:var(--color-neutral-400)">10 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Confluent: o ecossistema enterprise para Apache Kafka</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Como a Confluent estende o Apache Kafka com recursos enterprise de governança, conectores, processamento e operação, e como estimar custos no Confluent Cloud.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-02-06">6 fev. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<p>Nos artigos anteriores, exploramos o <a href="../../blog/apache-kafka-coracao-streaming/index.html">Apache Kafka</a> e sua <a href="../../blog/arquitetura-kafka-brokers-topics-partitions-offsets/index.html">arquitetura de Brokers, Topics, Partitions e Offsets</a>. Vimos que o Kafka é poderoso, mas gerenciar um cluster em produção exige muito mais do que apenas brokers rodando.</p>
+<p><strong>O desafio</strong>: Como garantir que schemas não quebrem entre produtores e consumidores? Como conectar dezenas de bancos de dados sem escrever código? Como processar streams em tempo real com SQL? Como governar milhares de topics em uma organização com centenas de equipes?</p>
+<p>A resposta está na <strong>Confluent</strong>, a empresa fundada pelos criadores do Kafka para resolver exatamente esses problemas. Em 2025, a Confluent foi reconhecida como <strong>líder no Forrester Wave para Streaming Data Platforms</strong> [1], recebendo a pontuação máxima em 14 de 18 critérios avaliados.</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>A história da Confluent e sua relação com o Apache Kafka</li><li>Os produtos disponíveis: Confluent Cloud vs Confluent Platform</li><li>Os componentes do ecossistema: Schema Registry, Connect, ksqlDB, Flink SQL</li><li>Stream Governance: como governar dados em streaming</li><li>Como escolher entre Cloud e Self-Managed</li></ul>
+<h2>A Confluent e o Apache Kafka</h2>
+<h2>A Origem</h2>
+<p>O Apache Kafka foi criado em 2010 no <strong>LinkedIn</strong> por Jay Kreps, Neha Narkhede e Jun Rao para resolver o problema de integração de dados em tempo real. Em 2011, o projeto foi open-sourced e doado à Apache Software Foundation.</p>
+<p>Em 2014, os mesmos criadores fundaram a <strong>Confluent</strong> com uma missão clara: transformar o Kafka de uma tecnologia complexa em uma <strong>plataforma completa de Data Streaming</strong> acessível a qualquer empresa.</p>
+<h2>O Que a Confluent Adiciona ao Kafka</h2>
+<p>O Apache Kafka open source fornece o core de mensageria. A Confluent adiciona todo o ecossistema necessário para produção enterprise:</p>
+<figure><img src="../../assets/blog/xRXNefG8wkMAbwNLHxRJxg.webp" width="840" height="515" loading="lazy" decoding="async" alt="Ecossistema Confluent"><figcaption>Ecossistema Confluent</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>Capacidade</th><th>Apache Kafka</th><th>Confluent</th></tr></thead><tbody><tr><td>Messaging Core</td><td>Brokers, Topics, Partitions</td><td>Otimizações de performance</td></tr><tr><td>Schema Management</td><td>-</td><td>Schema Registry (Avro, Protobuf, JSON)</td></tr><tr><td>Data Integration</td><td>-</td><td>120+ Connectors pré-construídos</td></tr><tr><td>Stream Processing</td><td>Kafka Streams (código)</td><td>ksqlDB + Flink SQL</td></tr><tr><td>Governance</td><td>-</td><td>Stream Catalog, Lineage, Data Portal</td></tr><tr><td>Operations</td><td>CLI básico</td><td>Control Center, métricas, alertas</td></tr><tr><td>Multi-DC Replication</td><td>MirrorMaker</td><td>Cluster Linking (sync de offsets)</td></tr></tbody></table></div>
+<h2>Opções de Deployment: Cloud vs Platform</h2>
+<p>A Confluent oferece duas formas de usar a plataforma:</p>
+<h2>Confluent Cloud (Fully Managed)</h2>
+<p>Serviço gerenciado onde a Confluent cuida de toda a infraestrutura. Você foca apenas em produzir e consumir dados.</p>
+<p><strong>Ideal para:</strong> — Equipes que querem começar rápido sem overhead operacional — Empresas que preferem OpEx sobre CapEx — Workloads com demanda variável (auto-scaling)</p>
+<div class="tbl"><table><thead><tr><th>Tipo</th><th>SLA</th><th>Throughput/eCKU</th><th>Partições/eCKU</th><th>Networking</th><th>Melhor Para</th></tr></thead><tbody><tr><td>Basic</td><td>99.5%</td><td>5 MBps in / 15 MBps out</td><td>30</td><td>Público apenas</td><td>Dev/Test, POCs, experimentação</td></tr><tr><td>Standard</td><td>99.9%–99.99%</td><td>25 MBps in / 75 MBps out</td><td>250</td><td>Público + Privado</td><td>Produção com volumes moderados</td></tr><tr><td>Enterprise</td><td>99.9%–99.99%</td><td>60 MBps in / 180 MBps out</td><td>3.000</td><td>PNI, PrivateLink, VPC Peering, Transit GW</td><td>Produção crítica, private networking</td></tr><tr><td>Dedicated</td><td>99.95%–99.99%</td><td>60 MBps in / 180 MBps out</td><td>4.500</td><td>Todos os tipos</td><td>Workloads críticas, isolamento total</td></tr><tr><td>Freight</td><td>99.99%</td><td>60 MBps in / 180 MBps out</td><td>3.000</td><td>Público</td><td>Alto throughput, latência relaxada</td></tr></tbody></table></div>
+<h3>Basic</h3>
+<p>Cluster para experimentação e desenvolvimento inicial. Escala automaticamente com eCKUs, mas tem limitações significativas: sem RBAC para recursos do cluster, sem mTLS, sem audit logs. <strong>Não use em produção.</strong></p>
+<h3>Standard</h3>
+<p>Primeiro tier com features production-ready: RBAC, private networking, Stream Sharing. SLA de 99.99% disponível com mínimo de 2 eCKUs. Boa relação custo-benefício para workloads de volume moderado.</p>
+<h3>Enterprise</h3>
+<p>Para organizações que exigem <strong>private networking avançado</strong> (PNI, PrivateLink, VPC Peering, Transit Gateway). Suporta mTLS, audit logs, self-managed encryption keys e fast scaling até 10 eCKUs. Escala até 32 eCKUs com PNI [3].</p>
+<h3>Dedicated</h3>
+<p>O tipo mais robusto, com <strong>recursos pré-alocados</strong> (CKUs, não eCKUs). Ao contrário dos outros tipos, não escala automaticamente — você define a capacidade. Ideal quando previsibilidade e isolamento total são requisitos. Suporte a todas as opções de networking.</p>
+<h3>Freight (Novo em 2025)</h3>
+<p>Lançado no Q1 2025, o <strong>Freight</strong> é projetado para workloads de <strong>alto throughput com latência relaxada</strong> [5]. Usa a tecnologia “direct write” do Kora engine para escrever diretamente no object storage (S3), eliminando a replicação multi-AZ cara.</p>
+<p><strong>Economia</strong>: Clientes early access reportaram <strong>até 90% de redução em custos de infraestrutura</strong> comparado a clusters tradicionais [6].</p>
+<p><strong>Casos de uso ideais:</strong></p>
+<ul><li>Logging e monitoramento de alto volume</li><li>Ingestão massiva de dados IoT</li><li>Pipelines de ETL onde latência de segundos é aceitável</li><li>Backup e replicação de dados</li></ul>
+<p><strong>Limitações do Freight:</strong></p>
+<ul><li>Sem suporte a produtores idempotentes</li><li>Sem transações (exactly-once semântico não disponível)</li><li>Sem log compaction</li><li>Disponível apenas em regiões AWS selecionadas</li><li>Sem ksqlDB ou Custom Connectors</li><li>Requer clientes otimizados</li></ul>
+<figure><img src="../../assets/blog/QBvOHqv_9W-9E2FZUEt9gQ.webp" width="820" height="384" loading="lazy" decoding="async" alt="Comparação dos modelos de escala eCKU (elástico) vs CKU (manual)"><figcaption>Comparação dos modelos de escala eCKU (elástico) vs CKU (manual)</figcaption></figure>
+<h2>Confluent Platform (Self-Managed)</h2>
+<p>Software que você instala e gerencia na sua própria infraestrutura (VMs, Kubernetes, bare metal).</p>
+<p><strong>Ideal para:</strong></p>
+<ul><li>Requisitos rígidos de residência de dados (LGPD, BACEN)</li><li>Integrações complexas com sistemas legados</li><li>Organizações com equipes de SRE dedicadas</li><li>Escala muito grande (100+ brokers)</li></ul>
+<p><strong>Opções de Deployment:</strong></p>
+<ul><li><strong>Confluent for Kubernetes (CFK)</strong>: Operator para Kubernetes</li><li><strong>Ansible/Terraform</strong>: Automação para VMs</li><li><strong>Manual</strong>: Instalação tradicional em VMs</li></ul>
+<h2>Os Componentes do Ecossistema</h2>
+<h2>1. Schema Registry: Contratos de Dados</h2>
+<p>O <strong>Schema Registry</strong> é o componente que garante que produtores e consumidores concordem sobre a estrutura dos dados. Sem ele, uma mudança no formato de uma mensagem pode quebrar dezenas de consumers.</p>
+<p><strong>Formatos Suportados:</strong></p>
+<ul><li><strong>Apache Avro</strong>: Mais eficiente, schema evolution nativo</li><li><strong>Protocol Buffers</strong>: Popular em microservices gRPC</li><li><strong>JSON Schema</strong>: Familiar para desenvolvedores web</li></ul>
+<p><strong>Exemplo Real: E-commerce com Schema Evolution</strong></p>
+<p>Seu topic pedidos começou com um schema simples:</p>
+<pre><code>{
+  "type": "record",
+  "name": "Pedido",
+  "namespace": "br.com.ecommerce",
+  "fields": [
+    {"name": "pedido_id", "type": "string"},
+    {"name": "cliente_id", "type": "string"},
+    {"name": "total", "type": "double"}
+  ]
+}</code></pre>
+<p>Meses depois, você precisa adicionar informações de frete. Com Schema Registry e compatibilidade BACKWARD:</p>
+<pre><code>{
+  "type": "record",
+  "name": "Pedido",
+  "namespace": "br.com.ecommerce",
+  "fields": [
+    {"name": "pedido_id", "type": "string"},
+    {"name": "cliente_id", "type": "string"},
+    {"name": "total", "type": "double"},
+    {"name": "frete", "type": ["null", "double"], "default": null},
+    {"name": "endereco_entrega", "type": ["null", "string"], "default": null}
+  ]
+}</code></pre>
+<p>Os consumers antigos continuam funcionando (campos novos têm default null), enquanto consumers novos podem usar os campos adicionais.</p>
+<pre><code>from confluent_kafka.schema_registry import SchemaRegistryClient
+from confluent_kafka.schema_registry.avro import AvroSerializer
+
+# Configurar Schema Registry
+sr_client = SchemaRegistryClient({'url': 'http://schema-registry:8081'})
+
+# Serializer com registro automático de schema
+avro_serializer = AvroSerializer(
+    sr_client,
+    schema_str=pedido_schema,
+    conf={'auto.register.schemas': True}
+)</code></pre>
+<h2>2. Kafka Connect: Integração sem Código</h2>
+<p>O <strong>Kafka Connect</strong> permite mover dados entre Kafka e sistemas externos (bancos, data warehouses, SaaS) sem escrever código.</p>
+<p><strong>120+ Connectors Disponíveis:</strong></p>
+<ul><li><strong>Databases</strong>: PostgreSQL CDC, MySQL CDC, MongoDB, Oracle</li><li><strong>Cloud Storage</strong>: S3, GCS, Azure Blob</li><li><strong>Data Warehouses</strong>: BigQuery, Snowflake, Databricks</li><li><strong>SaaS</strong>: Salesforce, ServiceNow, Elasticsearch</li></ul>
+<p><strong>Exemplo Real: CDC do PostgreSQL para Kafka</strong></p>
+<p>Capturar mudanças do banco de pedidos em tempo real:</p>
+<pre><code>{
+  "name": "postgres-pedidos-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres-pedidos",
+    "database.port": "5432",
+    "database.user": "kafka_cdc",
+    "database.password": "${secrets:postgres-password}",
+    "database.dbname": "ecommerce",
+    "table.include.list": "public.pedidos,public.itens_pedido",
+    "topic.prefix": "cdc.ecommerce",
+    "slot.name": "kafka_slot",
+    "publication.name": "kafka_publication",
+    "snapshot.mode": "initial"
+  }
+}</code></pre>
+<p>Cada INSERT, UPDATE ou DELETE na tabela pedidos gera automaticamente um evento no topic cdc.ecommerce.public.pedidos.</p>
+<p><strong>Sink para BigQuery (Analytics):</strong></p>
+<pre><code>{
+  "name": "bigquery-pedidos-sink",
+  "config": {
+    "connector.class": "com.wepay.kafka.connect.bigquery.BigQuerySinkConnector",
+    "topics": "cdc.ecommerce.public.pedidos",
+    "project": "meu-projeto-gcp",
+    "defaultDataset": "streaming_data",
+    "autoCreateTables": "true",
+    "tasks.max": "3",
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "dlq-bigquery"
+  }
+}</code></pre>
+<h2>3. ksqlDB e Flink SQL: Stream Processing</h2>
+<p>Para processar streams em tempo real, a Confluent oferece duas opções:</p>
+<p><strong>ksqlDB</strong>: SQL streaming nativo, ideal para transformações simples e agregações.</p>
+<p><strong>Apache Flink SQL</strong>: Engine de stream processing mais poderoso, com suporte a complex event processing (CEP), exactly-once e integração com data lakes.</p>
+<p><strong>Exemplo Real: Detecção de Fraude em Pagamentos</strong></p>
+<pre><code>-- Criar stream a partir do topic de pagamentos
+CREATE STREAM pagamentos (
+  pagamento_id STRING,
+  pedido_id STRING,
+  valor DECIMAL(15,2),
+  metodo STRING,
+  cliente_id STRING,
+  ip_origem STRING,
+  event_time TIMESTAMP(3),
+  WATERMARK FOR event_time AS event_time - INTERVAL '5' SECOND
+) WITH (
+  'connector' = 'kafka',
+  'topic' = 'pagamentos',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'value.format' = 'avro-confluent',
+  'value.avro-confluent.url' = 'http://schema-registry:8081'
+);
+
+-- Detectar padrões suspeitos: &gt;5 pagamentos em 5 minutos do mesmo cliente
+INSERT INTO alertas_fraude
+SELECT
+  cliente_id,
+  COUNT(*) as num_transacoes,
+  SUM(valor) as valor_total,
+  COLLECT(ip_origem) as ips_utilizados,
+  TUMBLE_END(event_time, INTERVAL '5' MINUTE) as janela_fim
+FROM pagamentos
+GROUP BY
+  cliente_id,
+  TUMBLE(event_time, INTERVAL '5' MINUTE)
+HAVING COUNT(*) &gt; 5 OR SUM(valor) &gt; 10000;</code></pre>
+<h2>4. Stream Governance: Governança para Streaming</h2>
+<p>À medida que o número de topics cresce, a governança se torna crítica. O <strong>Stream Governance</strong> da Confluent oferece:</p>
+<figure><img src="../../assets/blog/S-wz9UMtCOWEWOyd4ZSAoQ.webp" width="910" height="399" loading="lazy" decoding="async" alt="Componentes do Stream Governance — Catalog, Lineage, Quality"><figcaption>Componentes do Stream Governance — Catalog, Lineage, Quality</figcaption></figure>
+<p><strong>Stream Catalog</strong>: Descoberta de dados self-service</p>
+<ul><li>Busque topics por nome, tags ou metadados</li><li>Documente schemas e significado de negócio</li><li>Defina owners e SLAs por topic</li></ul>
+<p><strong>Stream Lineage</strong>: Visualização do fluxo de dados</p>
+<ul><li>Mapa interativo de onde os dados vêm e para onde vão</li><li>Identifique impacto de mudanças (quem consome este topic?)</li><li>Essencial para compliance e auditoria</li></ul>
+<p><strong>Data Quality Rules</strong>: Garantia de qualidade</p>
+<ul><li>Defina regras no schema (campo não pode ser nulo, deve estar em range)</li><li>Validação automática na produção de mensagens</li><li>Métricas de qualidade por topic</li></ul>
+<p><strong>Data Portal</strong>: Marketplace interno de dados</p>
+<ul><li>Equipes publicam seus data products</li><li>Outras equipes descobrem e solicitam acesso</li><li>Governance descentralizado (Data Mesh)</li></ul>
+<h2>Pricing: Como Estimar Custos no Confluent Cloud</h2>
+<p>Um dos maiores desafios na adoção do Confluent Cloud é <strong>estimar custos com precisão</strong>. Vamos decompor o modelo de billing e fornecer um guia prático para estimativas [8].</p>
+<h2>Modelo de Billing</h2>
+<p>O Confluent Cloud cobra por <strong>consumo</strong>, não por provisionamento (exceto Dedicated). Os custos acumulam por hora em UTC [8].</p>
+<figure><img src="../../assets/blog/EDpmqWFIzgxgfb8cfUprkQ.webp" width="820" height="442" loading="lazy" decoding="async" alt="Componentes do custo Confluent Cloud — Stream, Connect, Process, Govern."><figcaption>Componentes do custo Confluent Cloud — Stream, Connect, Process, Govern.</figcaption></figure>
+<h2>Dimensões de Custo Detalhadas</h2>
+<h3>1. Kafka Cluster (Stream)</h3>
+<p>O custo do cluster depende de <strong>três fatores</strong> [8]:</p>
+<div class="tbl"><table><thead><tr><th>Dimensão</th><th>Unidade</th><th>Descrição</th></tr></thead><tbody><tr><td>Compute</td><td>$/hora por eCKU ou CKU</td><td>Capacidade de processamento</td></tr><tr><td>Networking</td><td>$/GB (ingress + egress)</td><td>Todo tráfego de dados transferido</td></tr><tr><td>Storage</td><td>$/GB-hora</td><td>Volume pós-replicação (3x)</td></tr></tbody></table></div>
+<p><strong>Importante sobre storage</strong>: O Confluent Cloud usa fator de replicação 3 para alta disponibilidade. Isso significa que 1 GB escrito se torna ~3 GB de storage cobrado [8].</p>
+<div class="tbl"><table><thead><tr><th>Modelo</th><th>Cluster Types</th><th>Cobrança</th><th>Vantagem</th></tr></thead><tbody><tr><td>eCKU (Elastic)</td><td>Basic, Standard, Enterprise, Freight</td><td>Pelo uso real</td><td>Custo zero sem tráfego</td></tr><tr><td>CKU (Manual)</td><td>Dedicated</td><td>Pela capacidade provisionada</td><td>Previsibilidade total</td></tr></tbody></table></div>
+<h3>2. Connectors (Connect)</h3>
+<p>Connectors são cobrados por duas dimensões [7]:</p>
+<div class="tbl"><table><thead><tr><th>Dimensão</th><th>Unidade</th><th>Descrição</th></tr></thead><tbody><tr><td>Task Base</td><td>$/task/hora</td><td>Custo fixo por task ativa</td></tr><tr><td>Throughput</td><td>$/GB</td><td>Volume de dados processados</td></tr></tbody></table></div>
+<p><strong>Nota</strong>: Connectors pausados ainda incorrem no custo base por task. Se não estiver usando, delete o connector [8].</p>
+<h3>3. Flink (Process)</h3>
+<p>O Apache Flink no Confluent Cloud usa <strong>CFUs (Confluent Flink Units)</strong> [9]:</p>
+<div class="tbl"><table><thead><tr><th>Dimensão</th><th>Valor</th><th>Descrição</th></tr></thead><tbody><tr><td>CFU-hora</td><td>$0.21 (base, antes do multiplicador regional)</td><td>Cobrado por minuto ($0.0035/min)</td></tr><tr><td>Mínimo</td><td>1 CFU-minuto por statement</td><td>Mesmo para queries rápidas</td></tr><tr><td>Controle</td><td>MAX_CFU por compute pool</td><td>Limite de gasto por hora</td></tr></tbody></table></div>
+<p><strong>Exemplo</strong>: 5 queries interativas consumindo 5 CFU-minutos = 5 x $0.0035 = <strong>$0.0175</strong> [9].</p>
+<h3>4. Stream Governance (Govern)</h3>
+<p>Cobrado por <strong>environment por hora</strong>. Inclui Schema Registry, Stream Catalog, Stream Lineage e Data Portal.</p>
+<h2>Multiplicadores Regionais</h2>
+<p>Preços base se aplicam à região us-east-1 (AWS). Outras regiões têm multiplicadores. As regiões da América do Sul geralmente têm multiplicador mais alto [8].</p>
+<p><strong>Dica</strong>: Use a <a href="https://www.confluent.io/pricing/cost-estimator/" target="_blank" rel="noopener">Confluent Cost Estimator</a> para obter valores exatos por região [10].</p>
+<h2>Guia Prático: Como Estimar Custos</h2>
+<p>Para estimar o custo mensal, siga este framework:</p>
+<figure><img src="../../assets/blog/31B9LqOxUpm2jIZd1a2cuQ.webp" width="790" height="458" loading="lazy" decoding="async" alt="Fórmula passo a passo para estimar custos mensais no Confluent Cloud."><figcaption>Fórmula passo a passo para estimar custos mensais no Confluent Cloud.</figcaption></figure>
+<p><strong>Nota</strong>: Os valores abaixo são estimativas baseadas na documentação pública da Confluent e servem como referência para dimensionamento. Preços exatos variam por região e devem ser verificados na <a href="https://www.confluent.io/confluent-cloud/pricing/" target="_blank" rel="noopener">página de pricing</a> ou no <a href="https://www.confluent.io/pricing/cost-estimator/" target="_blank" rel="noopener">Cost Estimator</a> [8] [10].</p>
+<h3>Cenário 1: Startup (Standard Cluster)</h3>
+<pre><code>Perfil: 10K msgs/seg, 1 KB avg, 7 dias retenção, 3 consumers
+
+Throughput:
+  Ingress:  ~860 GB/dia (10K × 1KB × 86.400)
+  Egress:   ~2.580 GB/dia (860 × 3 consumers)
+
+eCKUs necessários: ~1-2 (pico de ~10 MB/s ingress)
+
+Estimativa mensal (verificar no Cost Estimator):
+  Cluster (Standard eCKUs):     ~$500-800/mês
+  Networking (ingress + egress): ~$200-400/mês
+  Storage (860 × 7 × 3 = 18TB): ~$150-300/mês
+  Schema Registry:               ~$50-100/mês
+  ─────────────────────────────────────────────
+  Total estimado:                ~$900-1.600/mês</code></pre>
+<h3>Cenário 2: Enterprise Médio (Enterprise Cluster)</h3>
+<pre><code>Perfil: 100K msgs/seg, 1 KB avg, 14 dias retenção, 5 consumers, 3 connectors
+
+Throughput:
+  Ingress:  ~8.6 TB/dia
+  Egress:   ~43 TB/dia
+
+eCKUs necessários: ~3-5 (pico de ~100 MB/s ingress)
+
+Estimativa mensal (verificar no Cost Estimator):
+  Cluster (Enterprise eCKUs):    ~$3.000-5.000/mês
+  Networking (ingress + egress):  ~$1.500-3.000/mês
+  Storage (8.6 × 14 × 3 = 360TB): ~$500-1.000/mês
+  Connectors (3 tasks):           ~$300-600/mês
+  Flink (2 CFUs médios):          ~$300-500/mês
+  Governance:                     ~$100-200/mês
+  ─────────────────────────────────────────────────
+  Total estimado:                 ~$5.700-10.300/mês</code></pre>
+<h3>Cenário 3: Alto Volume com Freight</h3>
+<pre><code>Perfil: 500K msgs/seg (logging), 0.5 KB avg, 3 dias retenção, 1 consumer
+
+Throughput:
+  Ingress:  ~21.5 TB/dia
+  Egress:   ~21.5 TB/dia
+
+Freight: Até 90% mais barato que clusters tradicionais [6]
+
+Estimativa mensal (verificar no Cost Estimator):
+  Cluster (Freight eCKUs):       ~$500-1.500/mês (vs ~$5K-15K Enterprise)
+  Networking:                     ~$1.000-2.000/mês
+  Storage (21.5 × 3 × 3 = 193TB): ~$200-500/mês
+  ────────────────────────────────────────────────
+  Total estimado:                 ~$1.700-4.000/mês</code></pre>
+<h2>Comparativo: Quando Usar Cada Opção</h2>
+<div class="tbl"><table><thead><tr><th>Cenário</th><th>Cluster Recomendado</th></tr></thead><tbody><tr><td>Startup / time pequeno</td><td>Standard (eCKU, auto-scaling)</td></tr><tr><td>Produção com private networking</td><td>Enterprise (PNI, PrivateLink)</td></tr><tr><td>Isolamento total, capacidade fixa</td><td>Dedicated (CKU manual)</td></tr><tr><td>Logging / IoT alto volume</td><td>Freight (custo mínimo)</td></tr><tr><td>Multi-cloud (AWS + GCP + Azure)</td><td>Standard ou Enterprise</td></tr><tr><td>Orçamento previsível</td><td>Dedicated (CKU fixo)</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Cenário</th><th>Recomendação</th></tr></thead><tbody><tr><td>Requisitos LGPD/BACEN de residência</td><td>Platform (data center próprio)</td></tr><tr><td>Integração com sistemas legados on-prem</td><td>Platform</td></tr><tr><td>Escala muito grande (&gt;100 brokers)</td><td>Platform (economia de escala)</td></tr><tr><td>Equipe de SRE experiente disponível</td><td>Platform</td></tr></tbody></table></div>
+<p><strong>Nota</strong>: Para a maioria dos casos, Confluent Cloud é mais econômico que self-managed quando se consideram custos de operação (FTE dedicado para SRE, patching, upgrades, disaster recovery).</p>
+<h2>Começando com Confluent Cloud</h2>
+<p>Para testar rapidamente, o Confluent Cloud oferece <strong>$400 em créditos gratuitos</strong> para novos usuários.</p>
+<ol><li><strong>Criar Cluster via Terraform:</strong></li></ol>
+<pre><code># main.tf
+terraform {
+  required_providers {
+    confluent = {
+      source  = "confluentinc/confluent"
+      version = "~&gt; 1.55"
+    }
+  }
+}
+
+provider "confluent" {
+  cloud_api_key    = var.confluent_cloud_api_key
+  cloud_api_secret = var.confluent_cloud_api_secret
+}
+
+resource "confluent_environment" "ecommerce" {
+  display_name = "ecommerce-prod"
+}
+
+resource "confluent_kafka_cluster" "main" {
+  display_name = "ecommerce-cluster"
+  availability = "MULTI_ZONE"
+  cloud        = "GCP"
+  region       = "southamerica-east1"
+
+  standard {}
+
+  environment {
+    id = confluent_environment.ecommerce.id
+  }
+}
+
+resource "confluent_kafka_topic" "pedidos" {
+  kafka_cluster {
+    id = confluent_kafka_cluster.main.id
+  }
+
+  topic_name       = "pedidos"
+  partitions_count = 6
+
+  config = {
+    "retention.ms" = "604800000"  # 7 dias
+  }
+
+  rest_endpoint = confluent_kafka_cluster.main.rest_endpoint
+}</code></pre>
+<p><strong>2. Criar Service Account e API Key:</strong></p>
+<pre><code>resource "confluent_service_account" "app_producer" {
+  display_name = "app-pedidos-producer"
+  description  = "Service account para aplicação de pedidos"
+}
+
+resource "confluent_api_key" "app_producer" {
+  display_name = "app-pedidos-api-key"
+
+  owner {
+    id          = confluent_service_account.app_producer.id
+    api_version = confluent_service_account.app_producer.api_version
+    kind        = confluent_service_account.app_producer.kind
+  }
+
+  managed_resource {
+    id          = confluent_kafka_cluster.main.id
+    api_version = confluent_kafka_cluster.main.api_version
+    kind        = confluent_kafka_cluster.main.kind
+    environment {
+      id = confluent_environment.ecommerce.id
+    }
+  }
+}
+
+resource "confluent_kafka_acl" "app_producer_write" {
+  kafka_cluster {
+    id = confluent_kafka_cluster.main.id
+  }
+
+  resource_type = "TOPIC"
+  resource_name = "pedidos"
+  pattern_type  = "LITERAL"
+  principal     = "User:${confluent_service_account.app_producer.id}"
+  host          = "*"
+  operation     = "WRITE"
+  permission    = "ALLOW"
+
+  rest_endpoint = confluent_kafka_cluster.main.rest_endpoint
+}</code></pre>
+<h2>Boas Práticas</h2>
+<h2>Faça</h2>
+<ul><li><strong>Use Schema Registry desde o dia 1</strong>: Evite dívida técnica de schemas inconsistentes</li><li><strong>Defina naming conventions</strong>: &lt;dominio&gt;.&lt;entidade&gt;.&lt;versao&gt; para topics</li><li><strong>Implemente RBAC</strong>: Service accounts com permissões mínimas necessárias</li><li><strong>Monitore consumer lag</strong>: Alerte quando lag ultrapassar threshold</li></ul>
+<h2>Evite</h2>
+<ul><li><strong>Evite Basic clusters em produção</strong>: SLA de 99.5% não é suficiente para apps críticas</li><li><strong>Evite schemas sem compatibilidade</strong>: Configure BACKWARD ou FORWARD sempre</li><li><strong>Evite connectors sem DLQ</strong>: Configure dead-letter-queue para erros</li></ul>
+<p>A Confluent transformou o Apache Kafka de uma tecnologia de infraestrutura em uma <strong>plataforma completa de Data Streaming</strong>:</p>
+<ol><li><strong>5 tipos de cluster</strong> para cada perfil: Basic (dev), Standard (produção), Enterprise (private networking), Dedicated (isolamento), Freight (alto volume low-cost)</li><li><strong>Schema Registry</strong> garante contratos de dados entre equipes</li><li><strong>Kafka Connect</strong> integra sistemas sem escrever código</li><li><strong>ksqlDB e Flink SQL</strong> processam streams com SQL</li><li><strong>Stream Governance</strong> traz descoberta, lineage e qualidade</li><li><strong>Pricing transparente</strong> baseado em consumo com eCKUs elásticos</li></ol>
+<p>Para a maioria das empresas, <strong>Confluent Cloud Standard</strong> é o caminho mais rápido para começar. Para workloads de alto volume e baixo custo, <strong>Freight</strong> é uma revolução. Para requisitos específicos de compliance ou escala, <strong>Confluent Platform</strong> oferece controle total.</p>
+<h2>Recursos</h2>
+<ul><li><a href="https://www.confluent.io/confluent-cloud/tryfree/" target="_blank" rel="noopener">Confluent Cloud — 400 créditos gratuitos</a></li><li><a href="https://docs.confluent.io/platform/current/overview.html" target="_blank" rel="noopener">Documentação Confluent Platform</a></li><li><a href="https://developer.confluent.io/" target="_blank" rel="noopener">Confluent Developer</a></li><li><a href="https://www.confluent.io/resources/kafka-the-definitive-guide/" target="_blank" rel="noopener">Kafka: The Definitive Guide (O’Reilly)</a></li></ul>
+<h2>Referências</h2>
+<ol><li><strong>Forrester Wave Leader 2025</strong>: <a href="https://www.confluent.io/blog/forrester-2025-streaming-data-platform-leader/" target="_blank" rel="noopener">Confluent: A Leader in Forrester Wave Streaming Data Platforms Q4'25</a></li><li><strong>Confluent Platform Overview</strong>: <a href="https://docs.confluent.io/platform/current/get-started/platform.html" target="_blank" rel="noopener">Confluent Documentation — Platform Overview</a></li><li><strong>Confluent Cloud Cluster Types</strong>: <a href="https://docs.confluent.io/cloud/current/clusters/cluster-types.html" target="_blank" rel="noopener">Kafka Cluster Types in Confluent Cloud</a></li><li><strong>Stream Governance</strong>: <a href="https://docs.confluent.io/cloud/current/stream-governance/index.html" target="_blank" rel="noopener">Confluent Documentation — Stream Governance</a></li><li><strong>Confluent Cloud Q1 2025 Launch (Freight, Tableflow)</strong>: <a href="https://www.confluent.io/blog/2025-q1-confluent-cloud-launch/" target="_blank" rel="noopener">Confluent Blog — Q1 2025 Launch</a></li><li><strong>Freight Clusters GA</strong>: <a href="https://www.confluent.io/blog/freight-clusters-are-generally-available/" target="_blank" rel="noopener">Confluent Blog — Freight Clusters Are Generally Available</a></li><li><strong>Confluent Connectors</strong>: <a href="https://www.confluent.io/hub/" target="_blank" rel="noopener">Confluent Marketplace — Connectors</a></li><li><strong>Confluent Cloud Billing</strong>: <a href="https://docs.confluent.io/cloud/current/billing/overview.html" target="_blank" rel="noopener">Manage Billing in Confluent Cloud</a></li><li><strong>Flink Billing</strong>: <a href="https://docs.confluent.io/cloud/current/flink/concepts/flink-billing.html" target="_blank" rel="noopener">Billing in Confluent Cloud for Apache Flink</a></li><li><strong>Confluent Cost Estimator</strong>: <a href="https://www.confluent.io/pricing/cost-estimator/" target="_blank" rel="noopener">Estimate Confluent Cloud Costs</a></li><li><strong>Schema Registry</strong>: <a href="https://docs.confluent.io/platform/current/schema-registry/index.html" target="_blank" rel="noopener">Confluent Documentation — Schema Registry</a></li><li><strong>Confluent Cloud Pricing</strong>: <a href="https://www.confluent.io/confluent-cloud/pricing/" target="_blank" rel="noopener">Confluent Cloud Pricing</a></li><li><strong>Elastic CKUs</strong>: <a href="https://www.confluent.io/blog/sizing-scaling-kafka-clusters-with-confluent-cloud/" target="_blank" rel="noopener">Kafka Scaling Reinvented with Elastic CKUs</a></li></ol>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/confluent-o-ecossistema-enterprise-para-apache-kafka-da7cb215cc48" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-02-06">6 fev. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('grid', 63), more: [{"href":"../../blog/schema-registry-contratos-dados-avro/index.html","ck":"bars","cs":64,"tag":"Governança","meta":"9 min","t":"Data Contracts: o alicerce da governança em streaming","d":"Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs."},{"href":"../../blog/lenses-developer-experience-kafka/index.html","ck":"dots","cs":65,"tag":"Ferramentas","meta":"12 min","t":"Lenses: developer experience para Apache Kafka","d":"SQL Studio, topologia, data policies e multi-cluster: como o Lenses muda o dia a dia de quem desenvolve com Apache Kafka."},{"href":"../../blog/data-catalog-streaming/index.html","ck":"rings","cs":66,"tag":"Governança","meta":"11 min","t":"Data Catalog: descoberta e documentação de dados em streaming","d":"Como catalogar, documentar e descobrir dados em arquiteturas Kafka com Confluent Stream Catalog, Lenses e OpenMetadata."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>

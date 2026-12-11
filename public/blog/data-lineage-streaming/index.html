@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Data Lineage: rastreando dados de ponta a ponta · Intelium Blog</title>
+<meta name="description" content="Como implementar data lineage em pipelines Kafka com CloudEvents, OpenLineage e Confluent Stream Lineage, e o que LGPD e GDPR exigem.">
+<link rel="canonical" href="https://intelium.ai/blog/data-lineage-streaming/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/data-lineage-streaming/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/data-lineage-streaming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Data Lineage: rastreando dados de ponta a ponta · Intelium Blog">
+<meta property="og:description" content="Como implementar data lineage em pipelines Kafka com CloudEvents, OpenLineage e Confluent Stream Lineage, e o que LGPD e GDPR exigem.">
+<meta property="og:url" content="https://intelium.ai/blog/data-lineage-streaming/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Data Lineage: rastreando dados de ponta a ponta","description":"Como implementar data lineage em pipelines Kafka com CloudEvents, OpenLineage e Confluent Stream Lineage, e o que LGPD e GDPR exigem.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/data-lineage-streaming/","mainEntityOfPage":"https://intelium.ai/blog/data-lineage-streaming/","datePublished":"2026-03-31","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/data-lineage-rastreando-dados-de-ponta-a-ponta-7e8d16350e38"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Governança</span><span class="tag tag-outline">Data Lineage</span><span style="font-size:12px;color:var(--color-neutral-400)">10 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Data Lineage: rastreando dados de ponta a ponta</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Como implementar rastreabilidade completa em pipelines de streaming para governança, compliance e confiança nos dados.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-03-31">31 mar. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<p>Em arquiteturas modernas de streaming com Apache Kafka, dados fluem por dezenas de serviços, transformações e destinos. Diante dessa complexidade, toda organização orientada a dados precisa responder a uma pergunta fundamental: <strong>“De onde vieram esses dados e por onde passaram?”</strong></p>
+<p>Imagine o seguinte cenário: um relatório regulatório do Banco Central apresenta valores inconsistentes. O time de compliance precisa identificar, em minutos, quais sistemas geraram aquele dado, quais transformações foram aplicadas e se houve alguma anomalia no caminho. Sem <strong>data lineage</strong>, esse processo pode levar dias. Com lineage, leva minutos.</p>
+<p>Segundo o Gartner, até 2025, organizações que implementam data lineage ativo reduzem em <strong>60% o tempo de análise de impacto</strong> em mudanças de dados [1]. Em arquiteturas de streaming, onde dados fluem em tempo real por dezenas de topics e serviços, a rastreabilidade não é um luxo — é uma necessidade.</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>O que é Data Lineage e por que é crítico para governança</li><li>Os diferentes níveis de lineage: coluna, tabela e pipeline</li><li>Como lineage funciona em arquiteturas de streaming com Kafka</li><li>Ferramentas: OpenLineage, Confluent Stream Lineage, Apache Atlas e Marquez</li><li>Exemplos práticos de rastreabilidade em pipelines financeiros</li><li>Aspectos de compliance com LGPD e GDPR</li></ul>
+<h2>O que é Data Lineage?</h2>
+<p><strong>Data lineage</strong> (linhagem de dados) é o rastreamento completo do ciclo de vida de um dado — desde sua origem, passando por todas as transformações, até seu destino final. É o “mapa genealógico” dos seus dados.</p>
+<p>Em termos práticos, lineage responde a três perguntas fundamentais:</p>
+<div class="tbl"><table><thead><tr><th>Pergunta</th><th>Direção</th><th>Exemplo</th></tr></thead><tbody><tr><td>De onde veio?</td><td>Backward lineage</td><td>“O campo saldo_final veio de quais tabelas?”</td></tr><tr><td>Por onde passou?</td><td>Transformação</td><td>“Quais jobs processaram esse dado?”</td></tr><tr><td>Para onde foi?</td><td>Forward lineage</td><td>“Se eu mudar esse topic, quem é impactado?”</td></tr></tbody></table></div>
+<figure><img src="../../assets/blog/rfyDcMJdBqzWWhCIU6h8Sw.webp" width="1024" height="345" loading="lazy" decoding="async" alt="Fluxo de Data Lineage — da origem (sistemas transacionais) passando por Kafka topics e processamento até destinos"><figcaption>Fluxo de Data Lineage — da origem (sistemas transacionais) passando por Kafka topics e processamento até destinos</figcaption></figure>
+<h2>Níveis de Granularidade</h2>
+<p>Data lineage opera em diferentes níveis de profundidade, cada um atendendo a necessidades distintas:</p>
+<p><strong>1. Pipeline-level lineage</strong> — visão macro dos sistemas e fluxos:</p>
+<p>Sistema Core Banking → topic.transacoes.raw → Flink Job → topic.transacoes.enriquecidas → Data Lake</p>
+<p>Útil para análise de impacto e planejamento de capacidade. Responde “quais sistemas participam desse fluxo?”</p>
+<p><strong>2. Table/Topic-level lineage</strong> — relacionamento entre datasets:</p>
+<p>topic.clientes + topic.transacoes → JOIN no Flink → topic.transacoes.enriquecidas → tabela BigQuery</p>
+<p>Essencial para entender dependências entre equipes e domínios. Responde “quais topics alimentam esse dataset?”</p>
+<p><strong>3. Column-level lineage</strong> — rastreamento campo a campo:</p>
+<p>transacoes.valor_bruto — transacoes.taxa_iof = transacoes_enriquecidas.valor_liquido</p>
+<p>O nível mais granular. Crítico para compliance regulatório (LGPD/GDPR) e auditoria. Responde “como esse campo específico foi calculado?”</p>
+<h2>Lineage em Arquiteturas de Streaming</h2>
+<p>Em arquiteturas batch tradicionais, lineage é relativamente simples: jobs têm entrada e saída bem definidas, executam em horários programados. Em <strong>streaming</strong>, o desafio é maior:</p>
+<ul><li><strong>Dados fluem continuamente</strong> — não há “execução” com início e fim claros</li><li><strong>Múltiplos consumidores</strong> — um topic pode alimentar dezenas de serviços</li><li><strong>Transformações em cadeia</strong> — um evento passa por vários stages de processamento</li><li><strong>Estado distribuído</strong> — joins, agregações e janelas de tempo adicionam complexidade</li></ul>
+<figure><img src="../../assets/blog/isd6K9CBNWHzmzkhZLk0mA.webp" width="1024" height="467" loading="lazy" decoding="async" alt="Lineage de um pipeline bancário — do core banking até relatórios regulatórios do BACEN, passando por enriquecimento, detecção de fraude e agregação."><figcaption>Lineage de um pipeline bancário — do core banking até relatórios regulatórios do BACEN, passando por enriquecimento, detecção de fraude e agregação.</figcaption></figure>
+<h2>Propagando Lineage com CloudEvents via Kafka Headers</h2>
+<p>Uma abordagem eficaz para manter lineage em streaming é adotar o padrão <strong>CloudEvents</strong> [8] nos headers das mensagens Kafka. O CloudEvents é uma especificação da CNCF que define um formato comum para descrever eventos, garantindo interoperabilidade entre sistemas. Seu <strong>Kafka Protocol Binding</strong> [9] mapeia os atributos do CloudEvents diretamente para Kafka headers com o prefixo ce_.</p>
+<p>O mecanismo funciona assim: cada mensagem Kafka carrega, além do payload (valor), um conjunto de headers com metadados padronizados. Quando um serviço consome e republica um evento, ele <strong>preserva os atributos de origem</strong> (como ce_source e ce_id) e <strong>adiciona informações do processamento atual</strong> via extension attributes.</p>
+<p><strong>Exemplo prático</strong> — uma transação PIX passando pelo pipeline:</p>
+<pre><code>Mensagem Kafka no topic "banking.transacoes.raw":
+
+  Headers:
+    ce_specversion  = "1.0"
+    ce_id           = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    ce_source       = "//core-banking-v3/schema_public/transacoes"
+    ce_type         = "br.com.intelium.banking.transacao.criada"
+    ce_time         = "2026-02-19T10:30:00.000Z"
+    ce_subject      = "TXN-2026-001"
+    ce_lineagestage = "ingestao"
+
+  Payload (value):
+    {"transacao_id": "TXN-2026-001", "tipo": "PIX", "valor": 1500.00, ...}</code></pre>
+<p>Após processamento pelo serviço de enriquecimento, a mensagem é republicada no topic de saída com o lineage propagado:</p>
+<pre><code>Mensagem Kafka no topic "banking.transacoes.enriquecidas":
+
+  Headers:
+    ce_specversion           = "1.0"
+    ce_id                    = "f9e8d7c6-b5a4-3210-fedc-ba9876543210"  (novo ID)
+    ce_source                = "//flink/enriquecimento-transacoes"
+    ce_type                  = "br.com.intelium.banking.transacao.enriquecida"
+    ce_time                  = "2026-02-19T10:30:00.150Z"
+    ce_subject               = "TXN-2026-001"  (preservado)
+    ce_lineagestage          = "enriquecimento"
+    ce_lineagetransformation = "adicao_risco_e_categoria"
+    ce_lineageorigin         = "//core-banking-v3/schema_public/transacoes"  (preservado)
+    ce_lineagechain          = "//core-banking-v3/... -&gt; //flink/enriquecimento-transacoes"
+
+  Payload (value):
+    {"transacao_id": "TXN-2026-001", "tipo": "PIX", "valor": 1500.00,
+     "risco_score": 0.12, "categoria": "baixo_risco", ...}</code></pre>
+<p>Os atributos CloudEvents mapeados para Kafka headers seguem a convenção do protocol binding:</p>
+<div class="tbl"><table><thead><tr><th>Header Kafka</th><th>Atributo CloudEvents</th><th>Descrição</th></tr></thead><tbody><tr><td>ce_specversion</td><td>specversion</td><td>Versão da spec (sempre 1.0)</td></tr><tr><td>ce_id</td><td>id</td><td>ID único do evento (UUID) — cada stage gera um novo</td></tr><tr><td>ce_source</td><td>source</td><td>URI do sistema que produziu este evento</td></tr><tr><td>ce_type</td><td>type</td><td>Tipo do evento (reverse-DNS)</td></tr><tr><td>ce_time</td><td>time</td><td>Timestamp ISO 8601</td></tr><tr><td>ce_subject</td><td>subject</td><td>ID do recurso (ex: transação) — preservado entre stages</td></tr><tr><td>ce_lineagestage</td><td>extensão</td><td>Stage atual no pipeline</td></tr><tr><td>ce_lineageorigin</td><td>extensão</td><td>Sistema de origem original — preservado fim-a-fim</td></tr><tr><td>ce_lineagechain</td><td>extensão</td><td>Cadeia completa de ce_source por onde o evento passou</td></tr></tbody></table></div>
+<p>A regra fundamental é: <strong>atributos obrigatórios do CloudEvents são gerados novos a cada stage</strong> (novo ce_id, novo ce_source, novo ce_time), enquanto <strong>extension attributes de lineage são preservados ou acumulados</strong> para manter a rastreabilidade fim-a-fim.</p>
+<h2>Registrando Lineage com OpenLineage</h2>
+<p>O <strong>OpenLineage</strong> é um padrão aberto (projeto da Linux Foundation) para coleta de metadados de lineage [2]. Ele define um modelo comum baseado em três conceitos:</p>
+<ul><li><strong>Job</strong> — qualquer processo que transforma dados (um Flink job, um DAG do Airflow, um consumer Kafka)</li><li><strong>Dataset</strong> — entrada ou saída de um job (um topic Kafka, uma tabela BigQuery, um bucket S3)</li><li><strong>Run</strong> — uma execução específica de um job, com timestamps de início/fim e status</li></ul>
+<p>Cada execução de um job emite um <strong>evento OpenLineage</strong> (via HTTP para um backend como Marquez) que registra quais datasets foram lidos, quais foram escritos e quais transformações foram aplicadas. Isso constrói automaticamente o grafo de lineage.</p>
+<p>Na prática, ferramentas como <strong>Spark</strong>, <strong>Airflow</strong> e <strong>dbt</strong> já possuem integrações OpenLineage nativas — basta habilitar o listener/plugin. Para pipelines Kafka customizados, a instrumentação pode ser feita via o SDK OpenLineage no código do consumer/producer, ou de forma centralizada com o <strong>Confluent Stream Lineage</strong> (que captura lineage automaticamente sem instrumentação).</p>
+<h2>Ferramentas de Data Lineage</h2>
+<p>O ecossistema de lineage evoluiu significativamente nos últimos anos. Vamos comparar as principais ferramentas para ambientes Kafka/streaming:</p>
+<h2>Confluent Stream Lineage</h2>
+<p>O <strong>Stream Lineage</strong> é a solução nativa da Confluent Cloud para rastreabilidade em tempo real [3]. Integrado ao Stream Governance, ele captura automaticamente o fluxo de dados entre topics, schemas, connectors e Flink jobs.</p>
+<p><strong>Vantagens:</strong> — Captura <strong>automática</strong> — não requer instrumentação manual — Visualização em tempo real do fluxo de dados — Integração nativa com Schema Registry, Connect e Flink — Column-level lineage para queries Flink SQL</p>
+<p><strong>Limitação:</strong> exclusivo para Confluent Cloud; não funciona com Kafka open source.</p>
+<h2>Apache Atlas</h2>
+<p>O <strong>Apache Atlas</strong> é o projeto de governança do ecossistema Hadoop/Apache, com suporte a lineage para Kafka, Hive, Spark e outros [4]. É open source e amplamente utilizado em organizações que operam ambientes on-premises.</p>
+<p><strong>Vantagens:</strong> — Open source e extensível — Suporte a classificações e políticas de segurança — Integração com Apache Ranger para controle de acesso</p>
+<p><strong>Limitação:</strong> complexidade de deploy e manutenção; UI menos intuitiva.</p>
+<h2>Marquez + OpenLineage</h2>
+<p>O <strong>Marquez</strong> é o backend de referência para o padrão OpenLineage [5]. Fornece API REST, UI para visualização de lineage e armazenamento de metadados. Combinado com OpenLineage, permite coletar lineage de qualquer ferramenta que implemente o padrão.</p>
+<p><strong>Vantagens:</strong> — Padrão aberto e vendor-neutral — Suporte a Spark, Airflow, dbt, Flink — API REST bem documentada — Comunidade ativa (Linux Foundation)</p>
+<p><strong>Limitação:</strong> requer instrumentação manual ou uso de integrações existentes.</p>
+<h2>Comparação</h2>
+<div class="tbl"><table><thead><tr><th>Critério</th><th>Confluent Stream Lineage</th><th>Apache Atlas</th><th>Marquez + OpenLineage</th></tr></thead><tbody><tr><td>Tipo</td><td>Proprietário (SaaS)</td><td>Open source</td><td>Open source</td></tr><tr><td>Automação</td><td>Automático</td><td>Semi-automático</td><td>Manual / integrações</td></tr><tr><td>Column-level</td><td>Sim (Flink SQL)</td><td>Parcial</td><td>Sim</td></tr><tr><td>Kafka nativo</td><td>Sim</td><td>Via hooks</td><td>Via integrações</td></tr><tr><td>Streaming</td><td>Excelente</td><td>Bom</td><td>Bom</td></tr><tr><td>Custo</td><td>Incluso no Stream Governance</td><td>Infraestrutura</td><td>Infraestrutura</td></tr><tr><td>Curva de aprendizado</td><td>Baixa</td><td>Alta</td><td>Média</td></tr></tbody></table></div>
+<h2>Lineage e Compliance: LGPD e GDPR</h2>
+<p>Em setores regulados como o financeiro, data lineage deixa de ser uma “boa prática” e se torna uma <strong>obrigação legal</strong>. Tanto a LGPD (Brasil) quanto a GDPR (Europa) exigem capacidades que dependem diretamente de lineage [6][7]:</p>
+<h2>Direito ao Esquecimento (Art. 18, LGPD)</h2>
+<p>Quando um titular solicita a exclusão de seus dados pessoais, a organização precisa identificar <strong>todos os locais</strong> onde esses dados existem. Sem lineage, isso é um exercício de adivinhação.</p>
+<pre><code>Solicitação LGPD: "Excluir dados do CPF 123.456.789-00"
+
+Com lineage, o sistema identifica automaticamente:
+├── topic: banking.clientes.raw (campo: cpf)
+├── topic: banking.transacoes.enriquecidas (campo: cpf_titular)
+├── tabela: bigquery.analytics.transacoes_diarias (campo: documento)
+├── tabela: bigquery.compliance.relatorios_bacen (campo: cpf) [RETENÇÃO LEGAL]
+└── cache: redis.sessoes_ativas (campo: user_document)
+
+Ação: excluir de todos, EXCETO onde há obrigação legal de retenção</code></pre>
+<h2>Análise de Impacto (DPIA)</h2>
+<p>A LGPD exige a elaboração de Relatório de Impacto à Proteção de Dados (RIPD) para tratamentos de alto risco. O lineage fornece automaticamente o mapeamento de quais dados pessoais são coletados, onde são armazenados e como são transformados.</p>
+<h2>Rastreabilidade de Consentimento</h2>
+<p>Com column-level lineage, é possível rastrear se um campo com dados sensíveis (PII) foi utilizado em pipelines que respeitam o consentimento do titular. Na prática, isso significa cruzar o grafo de lineage com as classificações do Data Catalog:</p>
+<pre><code>Verificação de compliance para campo "cpf":
+banking.clientes.raw          → cpf [PII] [criptografado: ✅] [máscara: hash_sha256]
+banking.transacoes.enriquecidas → cpf_titular [PII] [criptografado: ✅] [máscara: hash_sha256]
+bigquery.analytics.dashboard  → documento [PII] [criptografado: ❌] [máscara: nenhuma]
+⚠️ ALERTA: campo PII sem criptografia ou mascaramento!
+bigquery.compliance.bacen     → cpf [PII] [criptografado: ✅] [retenção legal: 5 anos]</code></pre>
+<p>Esse tipo de verificação pode ser automatizada: ferramentas como Confluent Stream Lineage e Marquez permitem criar <strong>políticas de compliance</strong> que disparam alertas quando um campo classificado como PII aparece em um dataset sem as proteções adequadas (criptografia, mascaramento ou tokenização).</p>
+<h2>Boas Práticas</h2>
+<h2>Faça</h2>
+<ul><li><strong>Adote lineage desde o início</strong> — retrofitting lineage em pipelines existentes é exponencialmente mais caro do que implementar desde o design</li><li><strong>Use padrões abertos</strong> — OpenLineage garante interoperabilidade e evita vendor lock-in, mesmo quando usando Confluent Stream Lineage como complemento</li><li><strong>Adote CloudEvents nos headers Kafka</strong> — o padrão CNCF com o Kafka Protocol Binding (ce_* headers) garante interoperabilidade e permite propagar ce_id, ce_source e extensões de lineage por toda a cadeia de processamento</li><li><strong>Classifique campos PII no lineage</strong> — integre com tags de Data Catalog para identificar automaticamente campos sensíveis e suas propagações</li><li><strong>Automatize verificações de compliance</strong> — crie alertas automáticos quando campos PII aparecem em datasets sem criptografia ou mascaramento</li><li><strong>Monitore a completude do lineage</strong> — gaps no grafo de lineage são tão perigosos quanto gaps nos dados; implemente métricas de cobertura</li></ul>
+<h2>Evite</h2>
+<ul><li><strong>Lineage apenas em batch</strong> — em streaming, lineage precisa ser contínuo; não espere o “fim do job” para registrar</li><li><strong>Confiar em documentação manual</strong> — wikis e planilhas ficam desatualizadas; lineage deve ser capturado automaticamente ou via instrumentação no código</li><li><strong>Ignorar column-level lineage</strong> — pipeline-level é um bom começo, mas compliance regulatório exige rastreamento campo a campo</li><li><strong>Tratar lineage como projeto isolado</strong> — lineage é parte da governança; integre com Data Catalog, Data Contracts e controle de acesso</li><li><strong>Armazenar lineage apenas no produtor</strong> — o grafo de lineage deve ser centralizado (Marquez, Atlas ou Confluent) para consultas cross-pipeline</li></ul>
+<h2>Conclusão</h2>
+<p>Data lineage é o componente que transforma dados em ativos auditáveis e confiáveis. Em arquiteturas de streaming com Kafka, onde eventos fluem continuamente entre dezenas de serviços, a rastreabilidade é o que separa organizações que <strong>usam dados</strong> de organizações que <strong>confiam nos seus dados</strong>.</p>
+<p>Principais aprendizados:</p>
+<ol><li><strong>Data lineage rastreia a origem, transformações e destino dos dados</strong> — é o “DNA” do dado, permitindo backward e forward lineage</li><li><strong>Existem três níveis de granularidade</strong> — pipeline-level para visão macro, table-level para dependências e column-level para compliance</li><li><strong>Em streaming, lineage requer abordagens específicas</strong> — CloudEvents via Kafka headers (ce_*), eventos OpenLineage contínuos e captura automática</li><li><strong>Ferramentas maduras estão disponíveis</strong> — Confluent Stream Lineage para Cloud, Marquez/OpenLineage para ambientes abertos, Apache Atlas para ecossistemas Hadoop</li><li><strong>Compliance regulatório depende de lineage</strong> — LGPD e GDPR exigem rastreabilidade de dados pessoais que só é viável com column-level lineage automatizado</li><li><strong>Lineage não é um projeto isolado</strong> — é parte integral da governança, conectando Data Contracts, Data Catalog e controle de acesso em um ecossistema coeso</li></ol>
+<h2>Recursos</h2>
+<ul><li><a href="https://cloudevents.io/" target="_blank" rel="noopener">CloudEvents Specification</a> — especificação CNCF para formato padronizado de eventos</li><li><a href="https://openlineage.io/docs/" target="_blank" rel="noopener">OpenLineage — Documentação Oficial</a> — especificação do padrão aberto de lineage</li><li><a href="https://docs.confluent.io/cloud/current/stream-governance/stream-lineage.html" target="_blank" rel="noopener">Confluent Stream Lineage</a> — documentação do lineage nativo da Confluent Cloud</li><li><a href="https://github.com/MarquezProject/marquez" target="_blank" rel="noopener">Marquez — GitHub</a> — backend de referência para OpenLineage</li><li><a href="https://atlas.apache.org/" target="_blank" rel="noopener">Apache Atlas</a> — governança e lineage open source do ecossistema Apache</li><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD — Lei 13.709/2018</a> — texto completo da Lei Geral de Proteção de Dados</li></ul>
+<h2>Referências</h2>
+<p>[1] Gartner, “Data Management Solutions for Analytics”, 2024. Disponível em: <a href="https://www.gartner.com/reviews/market/data-management-solutions-for-analytics" target="_blank" rel="noopener">https://www.gartner.com/reviews/market/data-management-solutions-for-analytics</a></p>
+<p>[2] OpenLineage Project, “OpenLineage Specification v1.0”, Linux Foundation, 2024. Disponível em: <a href="https://openlineage.io/spec/" target="_blank" rel="noopener">https://openlineage.io/spec/</a></p>
+<p>[3] Confluent, “Stream Lineage — Confluent Cloud Documentation”, 2025. Disponível em: <a href="https://docs.confluent.io/cloud/current/stream-governance/stream-lineage.html" target="_blank" rel="noopener">https://docs.confluent.io/cloud/current/stream-governance/stream-lineage.html</a></p>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/data-lineage-rastreando-dados-de-ponta-a-ponta-7e8d16350e38" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-03-31">31 mar. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('waves', 67), more: [{"href":"../../blog/apache-kafka-coracao-streaming/index.html","ck":"flow","cs":61,"tag":"Fundamentos","meta":"4 min","t":"Apache Kafka: o coração do streaming moderno","d":"Por que as maiores empresas do mundo escolheram o Apache Kafka para processar trilhões de eventos em tempo real, e como ele funciona."},{"href":"../../blog/arquitetura-kafka-brokers-topics-partitions-offsets/index.html","ck":"nodes","cs":62,"tag":"Arquitetura","meta":"12 min","t":"Arquitetura Kafka: brokers, topics, partitions e offsets","d":"Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência."},{"href":"../../blog/confluent-platform-ecossistema-enterprise-kafka/index.html","ck":"grid","cs":63,"tag":"Plataforma","meta":"10 min","t":"Confluent: o ecossistema enterprise para Apache Kafka","d":"Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>

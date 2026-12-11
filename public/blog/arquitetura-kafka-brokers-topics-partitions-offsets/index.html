@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Arquitetura Kafka: brokers, topics, partitions e offsets · Intelium Blog</title>
+<meta name="description" content="Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência.">
+<link rel="canonical" href="https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Arquitetura Kafka: brokers, topics, partitions e offsets · Intelium Blog">
+<meta property="og:description" content="Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência.">
+<meta property="og:url" content="https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Arquitetura Kafka: brokers, topics, partitions e offsets","description":"Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/","mainEntityOfPage":"https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/","datePublished":"2026-01-29","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/arquitetura-kafka-brokers-topics-partitions-e-offset-be4d95512924"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Arquitetura</span><span class="tag tag-outline">Apache Kafka</span><span style="font-size:12px;color:var(--color-neutral-400)">12 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Arquitetura Kafka: brokers, topics, partitions e offsets</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Mergulhe na arquitetura distribuída do Kafka e entenda como seus componentes trabalham juntos para processar trilhões de eventos.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-01-29">29 jan. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<p>No artigo anterior, <a href="../../blog/apache-kafka-coracao-streaming/index.html">Apache Kafka: O Coração do Streaming Moderno</a>, vimos que o Kafka é uma plataforma de streaming que processa mais de <strong>1,1 trilhão de mensagens por dia</strong> globalmente [1]. Mas como ele consegue essa escala impressionante?</p>
+<p>A resposta está na sua <strong>arquitetura distribuída</strong>. Diferente de filas tradicionais que centralizam mensagens em um único servidor, o Kafka distribui dados entre múltiplos brokers, usa partições para paralelismo e rastreia posição através de offsets. Cada decisão de design foi pensada para maximizar throughput sem sacrificar durabilidade.</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>Como <strong>Brokers</strong> formam um cluster e garantem alta disponibilidade</li><li>Por que <strong>Topics e Partitions</strong> são a chave para escalabilidade</li><li>O papel dos <strong>Offsets</strong> no rastreamento de mensagens</li><li>Exemplos práticos de um sistema de e-commerce com a biblioteca <strong>confluent-kafka</strong></li></ul>
+<h2>Visão Geral da Arquitetura</h2>
+<p>Antes de mergulhar em cada componente, veja como eles se conectam:</p>
+<figure><img src="../../assets/blog/hBPIM_IeUhr2eieM4BGFRQ.webp" width="1024" height="571" loading="lazy" decoding="async" alt="Visão Geral Arquitetura Kafka"><figcaption>Visão Geral Arquitetura Kafka</figcaption></figure>
+<p>O fluxo é simples: <strong>Producers</strong> enviam eventos para <strong>Topics</strong>, que são divididos em <strong>Partitions</strong> distribuídas entre <strong>Brokers</strong>. Cada mensagem recebe um <strong>Offset</strong> único dentro da sua partition. Cada componente foi projetado para escalar horizontalmente.</p>
+<h2>Brokers: Os Servidores do Cluster</h2>
+<p>Um <strong>Broker</strong> é um servidor Kafka que armazena dados e atende requisições de clientes. Em produção, um cluster Kafka típico possui múltiplos brokers para garantir alta disponibilidade e distribuir a carga.</p>
+<h2>Como os Brokers Funcionam</h2>
+<p>Cada broker no cluster:</p>
+<ul><li><strong>Armazena partições</strong> de um ou mais topics</li><li><strong>Recebe mensagens</strong> dos producers e as persiste em disco</li><li><strong>Atende requisições</strong> de consumers para leitura de dados</li><li><strong>Replica dados</strong> para outros brokers (tolerância a falhas)</li></ul>
+<h2>Identificação e Coordenação</h2>
+<p>Cada broker possui um <strong>ID único</strong> no cluster. Um dos brokers assume o papel de <strong>Controller</strong>, responsável por:</p>
+<ul><li>Gerenciar a eleição de líderes para partições</li><li>Detectar falhas de brokers</li><li>Coordenar operações administrativas</li></ul>
+<p><strong>Listando brokers do cluster:</strong></p>
+<pre><code># Kafka CLI - Listar brokers e metadados
+kafka-metadata --snapshot /var/kafka-logs/__cluster_metadata-0/00000000000000000000.log --command "broker-list"
+
+# Ou via kafka-broker-api-versions (mais comum)
+kafka-broker-api-versions --bootstrap-server localhost:9092
+
+# kcat - Listar metadados do cluster (recomendado para debug)
+kcat -b localhost:9092 -L
+Saída do kcat -L:
+Metadata for all topics (from broker 1: localhost:9092/1):
+ 3 brokers:
+  broker 1 at localhost:9092 (controller)
+  broker 2 at localhost:9093
+  broker 3 at localhost:9094</code></pre>
+<h2>Alta Disponibilidade</h2>
+<p>Para garantir que o cluster continue operando mesmo com falhas, configure:</p>
+<ul><li><strong>Mínimo de 3 brokers</strong> em produção</li><li><strong>Replication factor &gt;= 3</strong> para topics críticos</li><li><strong>min.insync.replicas = 2</strong> para garantir durabilidade</li></ul>
+<h2>Topics: Organizando Seus Eventos</h2>
+<p>Um <strong>Topic</strong> é uma categoria ou feed de mensagens. Pense nele como uma tabela em um banco de dados, mas otimizada para streaming.</p>
+<h2>Exemplo Real: Topics de um E-commerce</h2>
+<p>Um e-commerce típico organiza eventos em topics separados:</p>
+<div class="tbl"><table><thead><tr><th>Topic</th><th>Descrição</th><th>Exemplo de Evento</th></tr></thead><tbody><tr><td>pedidos</td><td>Novos pedidos criados</td><td>{"pedido_id": "ped-123", "cliente_id": "cli-456", "total": 299.90}</td></tr><tr><td>pagamentos</td><td>Transações de pagamento</td><td>{"pedido_id": "ped-123", "status": "aprovado", "metodo": "pix"}</td></tr><tr><td>estoque</td><td>Atualizações de inventário</td><td>{"produto_id": "prod-789", "quantidade": -1, "operacao": "venda"}</td></tr><tr><td>notificacoes</td><td>Alertas para clientes</td><td>{"cliente_id": "cli-456", "tipo": "pedido_enviado"}</td></tr></tbody></table></div>
+<h2>Criando Topics para o E-commerce</h2>
+<pre><code># Topic de pedidos: 6 partições para alta vazão
+kafka-topics --bootstrap-server localhost:9092 \
+  --create \
+  --topic pedidos \
+  --partitions 6 \
+  --replication-factor 3 \
+  --config retention.ms=604800000
+
+# Topic de pagamentos: 3 partições (menor volume)
+kafka-topics --bootstrap-server localhost:9092 \
+  --create \
+  --topic pagamentos \
+  --partitions 3 \
+  --replication-factor 3
+
+# Verificar configuração
+kafka-topics --bootstrap-server localhost:9092 --describe --topic pedidos
+Saída:
+Topic: pedidos    PartitionCount: 6    ReplicationFactor: 3
+  Partition: 0  Leader: 1  Replicas: 1,2,3  Isr: 1,2,3
+  Partition: 1  Leader: 2  Replicas: 2,3,1  Isr: 2,3,1
+  ...</code></pre>
+<h2>Partitions: A Chave para Escalabilidade</h2>
+<p><strong>Partitions</strong> são a unidade fundamental de paralelismo no Kafka. Cada topic é dividido em uma ou mais partitions, e cada partition é um log ordenado e imutável de mensagens.</p>
+<figure><img src="../../assets/blog/hoGHLbM8SbF01Cd5UlEK3Q.webp" width="876" height="399" loading="lazy" decoding="async" alt="Partitions e Distribuição de Mensagens"><figcaption>Partitions e Distribuição de Mensagens</figcaption></figure>
+<h2>Por que Partitions são Importantes?</h2>
+<ol><li><strong>Paralelismo</strong>: Múltiplos consumers podem ler de diferentes partitions simultaneamente</li><li><strong>Ordenação</strong>: Mensagens são ordenadas <strong>dentro de cada partition</strong></li><li><strong>Distribuição</strong>: Partitions são distribuídas entre brokers para balanceamento de carga</li></ol>
+<h2>Exemplo Real: Garantindo Ordem de Pedidos por Cliente</h2>
+<p>Um cliente faz 3 pedidos em sequência. Precisamos garantir que sejam processados na ordem correta:</p>
+<pre><code>from confluent_kafka import Producer
+ import json
+ from datetime import datetime
+ 
+ producer = Producer({
+ 'bootstrap.servers': 'localhost:9092',
+ 'acks': 'all'
+ })
+ 
+ def on_delivery(err, msg):
+ if err:
+ print(f'Falha no envio: {err}')
+ else:
+ print(f'Pedido enviado - Partition: {msg.partition()}, Offset: {msg.offset()}')
+ 
+ # Pedidos do mesmo cliente (cliente_id como chave)
+ pedidos_cliente = [
+ {'pedido_id': 'ped-001', 'cliente_id': 'cli-456', 'total': 150.00, 'itens': 2},
+ {'pedido_id': 'ped-002', 'cliente_id': 'cli-456', 'total': 89.90, 'itens': 1},
+ {'pedido_id': 'ped-003', 'cliente_id': 'cli-456', 'total': 320.00, 'itens': 5},
+ ]
+ 
+ for pedido in pedidos_cliente:
+ pedido['timestamp'] = datetime.now().isoformat()
+ 
+ # Usando cliente_id como chave: todos vão para mesma partition
+ producer.produce(
+ topic='pedidos',
+ key=pedido['cliente_id'],
+ value=json.dumps(pedido).encode('utf-8'),
+ callback=on_delivery
+ )
+ 
+ producer.flush()</code></pre>
+<pre><code>Saída:
+Pedido enviado - Partition: 2, Offset: 1000
+Pedido enviado - Partition: 2, Offset: 1001
+Pedido enviado - Partition: 2, Offset: 1002</code></pre>
+<p>Todos os pedidos do cli-456 foram para a <strong>Partition 2</strong>, garantindo ordem de processamento.</p>
+<h2>Dimensionando Partitions</h2>
+<p>A Confluent recomenda 10–20 MB/s por partition [2]. Para um e-commerce com pico de 50 MB/s em pedidos:</p>
+<p>Partitions = 50 MB/s / 10 MB/s = 5 partitions (arredonde para 6)</p>
+<p><strong>Importante</strong>: Partitions não podem ser reduzidas depois de criadas. Comece conservador e aumente conforme necessário.</p>
+<h2>Offsets: Rastreando a Posição nas Mensagens</h2>
+<p>O <strong>Offset</strong> é um identificador sequencial único atribuído a cada mensagem dentro de uma partition. É o mecanismo que permite rastrear o progresso e habilita funcionalidades como replay.</p>
+<figure><img src="../../assets/blog/f-bG7yAq6hixEonjJKcqVA.webp" width="700" height="274" loading="lazy" decoding="async" alt="Estrutura de Offsets em uma Partition"><figcaption>Estrutura de Offsets em uma Partition</figcaption></figure>
+<h2>Exemplo Real: Monitorando Lag de Processamento</h2>
+<p>Um sistema de detecção de fraude precisa processar pagamentos em tempo real. Se o consumer ficar atrasado (lag alto), fraudes podem passar despercebidas.</p>
+<div class="tbl"><table><thead><tr><th>Offset</th><th>Descrição</th><th>Valor no Exemplo</th></tr></thead><tbody><tr><td>Log-Start-Offset</td><td>Mensagem mais antiga disponível</td><td>5.000</td></tr><tr><td>Committed-Offset</td><td>Último pagamento processado</td><td>9.500</td></tr><tr><td>Log-End-Offset</td><td>Próximo offset a ser atribuído</td><td>10.000</td></tr><tr><td>LAG</td><td>Pagamentos pendentes</td><td>500</td></tr></tbody></table></div>
+<p><strong>Consultando offsets:</strong></p>
+<pre><code># Ver lag do consumer group
+ kafka-consumer-groups - bootstrap-server localhost:9092 \
+ - describe - group detector-fraude
+Saída:
+GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+ detector-fraude pagamentos 0 9500 10000 500
+ detector-fraude pagamentos 1 8200 8200 0
+ detector-fraude pagamentos 2 7800 7900 100</code></pre>
+<h2>Trabalhando com Offsets em Python</h2>
+<pre><code>from confluent_kafka import Consumer, TopicPartition
+ 
+ consumer = Consumer({
+ 'bootstrap.servers': 'localhost:9092',
+ 'group.id': 'monitor-offsets',
+ 'auto.offset.reset': 'earliest'
+ })
+ 
+ def verificar_lag(topic: str) -&gt; None:
+ """Verifica lag de todas as partitions de um topic."""
+ consumer.subscribe([topic])
+ consumer.poll(1.0) # Trigger assignment
+ 
+ for tp in consumer.assignment():
+ low, high = consumer.get_watermark_offsets(tp)
+ committed = consumer.committed([tp])[0]
+ 
+ lag = high - (committed.offset if committed.offset &gt; 0 else low)
+ 
+ print(f"Partition {tp.partition}: "
+ f"disponíveis={high - low}, "
+ f"lag={lag}")
+ 
+ verificar_lag('pagamentos')
+ consumer.close()</code></pre>
+<h2>Exemplo Real: Reprocessando Pedidos após Correção de Bug</h2>
+<p>Um bug no sistema calculou frete errado para 1.000 pedidos. Precisamos reprocessar a partir de um offset específico:</p>
+<pre><code>from confluent_kafka import Consumer, TopicPartition, KafkaError
+import json
+
+consumer = Consumer({
+    'bootstrap.servers': 'localhost:9092',
+    'group.id': 'reprocessador-frete',
+    'enable.auto.commit': False
+})
+
+consumer.subscribe(['pedidos'])
+consumer.poll(1.0)
+
+# Reprocessar partition 2 a partir do offset 1000
+tp = TopicPartition('pedidos', partition=2, offset=1000)
+consumer.seek(tp)
+
+print("Reprocessando pedidos com frete incorreto...")
+
+pedidos_corrigidos = 0
+try:
+    while pedidos_corrigidos &lt; 1000:
+        msg = consumer.poll(timeout=1.0)
+
+        if msg is None:
+            continue
+        if msg.error():
+            continue
+
+        pedido = json.loads(msg.value().decode('utf-8'))
+
+        # Recalcular frete
+        frete_correto = calcular_frete(pedido)
+        pedido['frete'] = frete_correto
+
+        # Atualizar no banco
+        atualizar_pedido(pedido)
+
+        pedidos_corrigidos += 1
+
+        if pedidos_corrigidos % 100 == 0:
+            print(f"Corrigidos: {pedidos_corrigidos}/1000")
+            consumer.commit()
+
+finally:
+    consumer.close()
+    print(f"Reprocessamento concluído: {pedidos_corrigidos} pedidos corrigidos")</code></pre>
+<h2>Commit de Offsets: At-Least-Once vs At-Most-Once</h2>
+<p>O momento do commit define a semântica de processamento:</p>
+<pre><code>from confluent_kafka import Consumer, KafkaError
+import json
+
+consumer = Consumer({
+    'bootstrap.servers': 'localhost:9092',
+    'group.id': 'processador-pagamentos',
+    'auto.offset.reset': 'earliest',
+    'enable.auto.commit': False  # Controle manual
+})
+
+consumer.subscribe(['pagamentos'])
+
+try:
+    while True:
+        msg = consumer.poll(timeout=1.0)
+
+        if msg is None:
+            continue
+        if msg.error():
+            if msg.error().code() == KafkaError._PARTITION_EOF:
+                continue
+            break
+
+        pagamento = json.loads(msg.value().decode('utf-8'))
+
+        # Processar pagamento (pode falhar)
+        resultado = processar_pagamento(pagamento)
+
+        if resultado.sucesso:
+            # Commit APÓS processamento = at-least-once
+            # Se falhar aqui, pagamento será reprocessado
+            consumer.commit(message=msg)
+            print(f"Pagamento {pagamento['pedido_id']} processado - Offset: {msg.offset()}")
+        else:
+            print(f"Falha no pagamento {pagamento['pedido_id']}, será retentado")
+
+except KeyboardInterrupt:
+    pass
+finally:
+    consumer.close()</code></pre>
+<h2>Boas Práticas</h2>
+<h2>Faça</h2>
+<ul><li><strong>Use cliente_id/pedido_id como chave</strong>: Garante ordenação por entidade</li><li><strong>Monitore o LAG</strong>: Alertas quando lag &gt; threshold definido</li><li><strong>Configure replication factor &gt;= 3</strong>: Para dados críticos como pagamentos</li><li><strong>Use commit manual</strong>: Para garantir processamento at-least-once</li></ul>
+<h2>Evite</h2>
+<ul><li><strong>Evite partitions demais</strong>: 6–12 partitions é suficiente para maioria dos casos</li><li><strong>Evite auto-commit com dados financeiros</strong>: Risco de perda ou duplicação</li></ul>
+<div class="tbl"><table><thead><tr><th>Erro</th><th>Cenário</th><th>Solução</th></tr></thead><tbody><tr><td>Pedidos fora de ordem</td><td>Usando partitions diferentes para mesmo cliente</td><td>Use cliente_id como chave</td></tr><tr><td>Offset out of range</td><td>Retenção deletou mensagens</td><td>Configure auto.offset.reset=earliest</td></tr><tr><td>Pagamento duplicado</td><td>Falha após processar, antes do commit</td><td>Implemente idempotência (verificar se já processou)</td></tr><tr><td>Lag crescente</td><td>Processamento lento</td><td>Adicione consumers ou otimize processamento</td></tr></tbody></table></div>
+<h2>Conclusão</h2>
+<ol><li><strong>Brokers</strong> distribuem a carga e garantem disponibilidade — use pelo menos 3 em produção</li><li><strong>Topics</strong> organizam eventos por domínio (pedidos, pagamentos, estoque)</li><li><strong>Partitions</strong> habilitam paralelismo — use chaves para garantir ordenação por entidade</li><li><strong>Offsets</strong> rastreiam posição — permitem replay e recuperação de falhas</li></ol>
+<h2>Referências</h2>
+<ol><li><strong>1,1 trilhão de mensagens/dia globalmente</strong>: <a href="https://www.confluent.io/blog/apache-kafka-hits-1-1-trillion-messages-per-day-joins-the-4-comma-club/" target="_blank" rel="noopener">Confluent — Apache Kafka Hits 1.1 Trillion Messages Per Day</a></li><li><strong>Throughput por partition (10–20 MB/s)</strong>: <a href="https://docs.confluent.io/cloud/current/clusters/cluster-types.html" target="_blank" rel="noopener">Confluent Cloud Cluster Types</a></li><li><strong>Arquitetura e design do Kafka</strong>: <a href="https://kafka.apache.org/documentation/#design" target="_blank" rel="noopener">Apache Kafka Documentation — Design</a></li><li><strong>Conceitos de Offsets e Commits</strong>: <a href="https://developer.confluent.io/learn-kafka/apache-kafka/kafka-consumers/" target="_blank" rel="noopener">Confluent Developer — Kafka Consumers</a></li><li><strong>Kafka CLI Tools</strong>: <a href="https://kafka.apache.org/documentation/#operations" target="_blank" rel="noopener">Apache Kafka Documentation — Operations</a></li><li><strong>kcat (kafkacat)</strong>: <a href="https://github.com/edenhill/kcat" target="_blank" rel="noopener">edenhill/kcat — GitHub</a></li><li>Kleppmann, M. (2017). <em>Designing Data-Intensive Applications</em>. O’Reilly Media. Capítulo 11: Stream Processing</li></ol>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/arquitetura-kafka-brokers-topics-partitions-e-offset-be4d95512924" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-01-29">29 jan. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('nodes', 62), more: [{"href":"../../blog/confluent-platform-ecossistema-enterprise-kafka/index.html","ck":"grid","cs":63,"tag":"Plataforma","meta":"10 min","t":"Confluent: o ecossistema enterprise para Apache Kafka","d":"Confluent Cloud e Confluent Platform: o que cada um acrescenta ao Apache Kafka em governança, conectores, processamento e custos."},{"href":"../../blog/schema-registry-contratos-dados-avro/index.html","ck":"bars","cs":64,"tag":"Governança","meta":"9 min","t":"Data Contracts: o alicerce da governança em streaming","d":"Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs."},{"href":"../../blog/lenses-developer-experience-kafka/index.html","ck":"dots","cs":65,"tag":"Ferramentas","meta":"12 min","t":"Lenses: developer experience para Apache Kafka","d":"SQL Studio, topologia, data policies e multi-cluster: como o Lenses muda o dia a dia de quem desenvolve com Apache Kafka."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>

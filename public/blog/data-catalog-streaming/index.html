@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Data Catalog: descoberta e documentação de dados em streaming · Intelium Blog</title>
+<meta name="description" content="Como catalogar, documentar e descobrir dados em arquiteturas Kafka com Confluent Stream Catalog, Lenses e OpenMetadata.">
+<link rel="canonical" href="https://intelium.ai/blog/data-catalog-streaming/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/data-catalog-streaming/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/data-catalog-streaming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Data Catalog: descoberta e documentação de dados em streaming · Intelium Blog">
+<meta property="og:description" content="Como catalogar, documentar e descobrir dados em arquiteturas Kafka com Confluent Stream Catalog, Lenses e OpenMetadata.">
+<meta property="og:url" content="https://intelium.ai/blog/data-catalog-streaming/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Data Catalog: descoberta e documentação de dados em streaming","description":"Como catalogar, documentar e descobrir dados em arquiteturas Kafka com Confluent Stream Catalog, Lenses e OpenMetadata.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/data-catalog-streaming/","mainEntityOfPage":"https://intelium.ai/blog/data-catalog-streaming/","datePublished":"2026-03-31","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/data-catalog-descoberta-e-documenta%C3%A7%C3%A3o-de-dados-em-streaming-521bae75c45b"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Governança</span><span class="tag tag-outline">Data Catalog</span><span style="font-size:12px;color:var(--color-neutral-400)">11 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Data Catalog: descoberta e documentação de dados em streaming</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Como catalogar, documentar e descobrir dados em arquiteturas Kafka para acelerar desenvolvimento e garantir governança.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-03-31">31 mar. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<p>Schemas e contratos garantem qualidade nos dados do Apache Kafka. Mas em organizações com dezenas de topics Kafka, surge uma pergunta fundamental: <strong>“Onde estão os dados que preciso?”</strong></p>
+<p>Segundo pesquisas, desenvolvedores gastam até <strong>30% do tempo procurando dados</strong> [1]. Em arquiteturas de streaming, esse problema se multiplica: topics com nomes crípticos, schemas sem documentação, e nenhuma visibilidade sobre quem produz ou consome cada dado.</p>
+<p>A solução está no <strong>Data Catalog</strong> — um repositório centralizado de metadados que permite descobrir, entender e acessar dados de forma self-service [2]. Como Reis e Housley destacam em <em>Fundamentals of Data Engineering</em>, “metadata é o dado sobre os dados — sem ele, os dados são apenas bytes sem contexto” [3].</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>O que é um Data Catalog e por que é essencial para streaming</li><li>Tipos de metadados: técnico, de negócio e operacional</li><li>Confluent Stream Catalog e Data Portal</li><li>Lenses.io Data Catalog</li><li>OpenMetadata para Kafka</li><li>Comparação entre as três soluções</li><li>Como implementar um catálogo de dados efetivo</li><li>Melhores práticas para catalogação de streams</li></ul>
+<h2>O Problema: Dados Invisíveis</h2>
+<p>Em uma arquitetura Kafka típica, os dados são <strong>invisíveis</strong> para quem não os criou:</p>
+<pre><code>Desenvolvedor: "Preciso de dados de pedidos para minha feature"
+
+Processo sem Data Catalog:
+1. Perguntar no Slack → "Alguém sabe onde estão os dados de pedidos?"
+2. Esperar resposta → 2 horas (se tiver sorte)
+3. Receber nome do topic → "orders-v2" ou "vendas_pedidos"?
+4. Descobrir o schema → Onde está documentado?
+5. Entender semântica → O que significa "status = 3"?
+6. Pedir acesso → Quem aprova?
+7. Validar dados → São confiáveis? Estão atualizados?
+
+Tempo total: 1-2 dias (se não desistir antes)</code></pre>
+<p>Com um Data Catalog:</p>
+<pre><code>Desenvolvedor: "Preciso de dados de pedidos"
+
+Processo com Data Catalog:
+1. Buscar "pedidos" no catálogo
+2. Ver resultados com descrição, owner, schema
+3. Explorar sample data (mascarado)
+4. Solicitar acesso via workflow
+5. Começar a desenvolver
+
+Tempo total: 15 minutos</code></pre>
+<h2>O Que é um Data Catalog?</h2>
+<p>Um <strong>Data Catalog</strong> é um inventário pesquisável de ativos de dados, enriquecido com contexto de negócio [4]. Segundo Zhamak Dehghani em <em>Data Mesh</em>, um catálogo de dados efetivo deve tratar dados como <strong>produtos</strong>, onde cada ativo possui “documentação de produto, informações de contato do time responsável, e métricas de qualidade” [5].</p>
+<figure><img src="../../assets/blog/u1U7YTixPKYHkS3_mQL3MA.webp" width="1024" height="536" loading="lazy" decoding="async" alt="Arquitetura Data Catalog"><figcaption>Arquitetura Data Catalog</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>Componente</th><th>Descrição</th><th>Benefício</th></tr></thead><tbody><tr><td>Inventário</td><td>Lista de todos os ativos de dados</td><td>Visibilidade completa</td></tr><tr><td>Metadados</td><td>Informações sobre cada ativo</td><td>Contexto e entendimento</td></tr><tr><td>Busca</td><td>Encontrar dados por palavras-chave</td><td>Descoberta rápida</td></tr><tr><td>Lineage</td><td>Fluxo de dados de origem a destino</td><td>Análise de impacto</td></tr><tr><td>Governance</td><td>Políticas, acesso, compliance</td><td>Segurança e conformidade</td></tr><tr><td>Colaboração</td><td>Comentários, ratings, documentação</td><td>Conhecimento compartilhado</td></tr></tbody></table></div>
+<h2>Tipos de Metadados</h2>
+<p>Para um Data Catalog ser útil, ele precisa capturar três tipos de metadados [6]. Martin Kleppmann, em <em>Designing Data-Intensive Applications</em>, enfatiza que “sem um entendimento compartilhado do significado dos dados, é impossível construir sistemas confiáveis” [7]:</p>
+<h3>1. Metadados Técnicos</h3>
+<p>Estrutura e características técnicas dos dados:</p>
+<pre><code># Metadados técnicos de um topic Kafka
+topic:
+  name: vendas.pedidos.criado.v1
+  partitions: 12
+  replication_factor: 3
+  retention_ms: 604800000  # 7 dias
+  cleanup_policy: delete
+
+schema:
+  type: Avro
+  subject: vendas.pedidos.criado.v1-value
+  version: 3
+  compatibility: BACKWARD_TRANSITIVE
+  fields:
+    - name: pedido_id
+      type: string
+      doc: "UUID único do pedido"
+    - name: total
+      type: bytes
+      logical_type: decimal
+      precision: 15
+      scale: 2
+    - name: created_at
+      type: long
+      logical_type: timestamp-millis</code></pre>
+<h3>2. Metadados de Negócio</h3>
+<p>Contexto e significado para usuários de negócio:</p>
+<pre><code># Metadados de negócio
+business:
+  display_name: "Pedido Criado"
+  description: |
+    Evento emitido quando um pedido é finalizado no checkout.
+    Contém informações do pedido, cliente e itens comprados.
+
+  domain: Vendas
+  subdomain: Checkout
+
+  owner:
+    team: Squad Checkout
+    contact: checkout@empresa.com
+    slack: "#squad-checkout"
+
+  tier: Tier1  # Business-critical
+
+  glossary_terms:
+    - Pedido
+    - Checkout
+    - E-commerce
+
+  tags:
+    - PII.CustomerID
+    - LGPD.PersonalData
+    - Revenue.Transaction</code></pre>
+<h3>3. Metadados Operacionais</h3>
+<p>Informações sobre uso e performance:</p>
+<pre><code># Metadados operacionais
+operational:
+  created_at: 2024-03-15T10:30:00Z
+  last_modified: 2025-01-15T14:22:00Z
+
+  throughput:
+    messages_per_second: 5200
+    bytes_per_second: 2.4MB
+
+  consumers:
+    - name: fraud-detection
+      lag: 0
+      status: healthy
+    - name: analytics-pipeline
+      lag: 12400
+      status: warning
+
+  quality:
+    completeness: 99.98%
+    freshness: 2s
+    last_quality_check: 2025-01-20T08:00:00Z
+
+  usage:
+    queries_last_30d: 1547
+    unique_users: 23
+    most_accessed_fields: [pedido_id, total, cliente_id]</code></pre>
+<h2>Confluent Stream Catalog</h2>
+<p>O <strong>Stream Catalog</strong> é o Data Catalog nativo do Confluent Cloud, integrado ao Stream Governance [8]:</p>
+<div class="tbl"><table><thead><tr><th>Recurso</th><th>Descrição</th></tr></thead><tbody><tr><td>Busca Global</td><td>Encontre topics, schemas e campos</td></tr><tr><td>Tags e Classificações</td><td>Categorize dados (PII, Tier, Domain)</td></tr><tr><td>Business Metadata</td><td>Adicione contexto de negócio</td></tr><tr><td>Schema Integration</td><td>Integração nativa com Schema Registry</td></tr><tr><td>Lineage</td><td>Visualização do fluxo de dados</td></tr></tbody></table></div>
+<h3>Busca no Stream Catalog</h3>
+<figure><img src="../../assets/blog/afEiNGy1KuN2ty_A_a-uKA.webp" width="1024" height="462" loading="lazy" decoding="async" alt="Interface de busca do Stream Catalog"><figcaption>Interface de busca do Stream Catalog</figcaption></figure>
+<p>Ao buscar “pedido” no catálogo, o resultado inclui 3 topics relacionados (com domain, owner e tier) e 5 campos de schema que correspondem ao termo. O desenvolvedor pode clicar em qualquer resultado para ver detalhes completos.</p>
+<h3>Configurando Tags</h3>
+<pre><code># CLI: Adicionar tag PII a um campo
+confluent schema-registry tag create \
+  --subject vendas.pedidos.criado.v1-value \
+  --version latest \
+  --field cliente_id \
+  --tag PII.CustomerID
+
+# CLI: Adicionar business metadata
+confluent schema-registry business-metadata create \
+  --subject vendas.pedidos.criado.v1-value \
+  --name Domain \
+  --attributes '{"name": "Vendas", "team_owner": "Squad Checkout", "slack": "#checkout"}'</code></pre>
+<h3>API REST</h3>
+<pre><code>import requests
+
+# Buscar topics com tag PII
+response = requests.get(
+    "https://psrc-xxxxx.region.confluent.cloud/catalog/v1/search/basic",
+    params={
+        "query": "tag:PII*",
+        "types": "sr_subject"
+    },
+    auth=(api_key, api_secret)
+)
+
+results = response.json()
+for entity in results['entities']:
+    print(f"Topic: {entity['attributes']['name']}")
+    print(f"Tags: {entity['classificationNames']}")</code></pre>
+<h2>Confluent Data Portal</h2>
+<p>O <strong>Data Portal</strong> é a interface self-service do Confluent para descoberta de dados [9]:</p>
+<figure><img src="../../assets/blog/ifZ7g5hRh6yz3lUL1kQoyw.webp" width="1024" height="550" loading="lazy" decoding="async" alt="Data Portal"><figcaption>Data Portal</figcaption></figure>
+<h3>Workflow de Descoberta</h3>
+<pre><code>1. Descobrir
+Usuário busca "pagamentos" no Data Portal
+→ Lista de topics relacionados com metadados
+→ Visualiza descrição, schema, owner
+
+2. Explorar
+Usuário clica em "pagamentos.pix.iniciado.v1"
+→ Vê schema completo com documentação
+→ Visualiza Stream Lineage (upstream/downstream)
+→ Verifica métricas de qualidade
+
+3. Solicitar Acesso
+Usuário não tem acesso ao topic
+→ Clica em "Request Access"
+→ Preenche justificativa
+→ Owner recebe notificação
+→ Owner aprova/rejeita
+→ Usuário é notificado
+
+4. Usar
+Acesso concedido
+→ Usuário vê credenciais/instruções
+→ Configura consumer/producer
+→ Começa a usar os dados</code></pre>
+<h3>Stream Lineage</h3>
+<p>O Stream Lineage mostra o fluxo de dados visualmente:</p>
+<figure><img src="../../assets/blog/jPEstk48WQubVtK1nIstow.webp" width="1024" height="388" loading="lazy" decoding="async" alt="Diagrama do artigo: Data Catalog: descoberta e documentação de dados em streaming"></figure>
+<p><strong>Benefícios do Lineage:</strong> — Análise de impacto antes de mudar schemas — Debug de problemas de dados — Compliance e auditoria — Entendimento do sistema</p>
+<h2>Lenses.io Data Catalog</h2>
+<p>O <strong>Lenses.io</strong> oferece capacidades de Data Catalog integradas à sua plataforma de Developer Experience para Kafka [10]:</p>
+<div class="tbl"><table><thead><tr><th>Feature</th><th>Descrição</th></tr></thead><tbody><tr><td>Global Topic Catalog</td><td>Busca unificada em múltiplos clusters</td></tr><tr><td>Schema Discovery</td><td>Detecção automática de Avro, JSON, Protobuf</td></tr><tr><td>SQL Studio</td><td>Explore dados com SQL antes de consumir</td></tr><tr><td>Topology View</td><td>Lineage visual de producers e consumers</td></tr><tr><td>Data Policies</td><td>Mascaramento automático de PII</td></tr></tbody></table></div>
+<h3>Busca no Lenses</h3>
+<pre><code>-- SQL Studio: Explorar topic antes de usar
+SELECT *
+FROM vendas_pedidos
+LIMIT 10;
+
+-- Ver estrutura inferida automaticamente
+-- Funciona com Avro, JSON, Protobuf, XML</code></pre>
+<h3>Catálogo Multi-Cluster (Lenses 6.0)</h3>
+<pre><code># Configuração multi-kafka
+lenses.kafka.clusters = [
+  { name = "production", bootstrap.servers = "kafka-prod:9092" },
+  { name = "staging", bootstrap.servers = "kafka-stg:9092" }
+]
+
+# Busca global encontra topics em todos os clusters</code></pre>
+<h3>Topology como Lineage</h3>
+<p>O Topology do Lenses mostra automaticamente:</p>
+<figure><img src="../../assets/blog/kv8_Nbj2PGiHmwSvl3LWlQ.webp" width="1024" height="334" loading="lazy" decoding="async" alt="Lenses Topology — lineage automático de producers e consumers"><figcaption>Lenses Topology — lineage automático de producers e consumers</figcaption></figure>
+<h3>Data Policies para Compliance</h3>
+<pre><code># Mascaramento automático de PII
+policies:
+  - name: "mask-cpf"
+    fields: ["cpf", "*.cpf"]
+    redaction: "Last4"
+
+  - name: "mask-email"
+    fields: ["email"]
+    redaction: "Email"  # ***@domain.com</code></pre>
+<h3>Quando Usar Lenses como Catálogo</h3>
+<p><strong>Ideal quando:</strong> — Precisa de SQL para exploração de dados — Tem múltiplos clusters Kafka (diferentes vendors) — Compliance (LGPD) é prioridade — Quer catálogo + DevEx na mesma ferramenta</p>
+<p><strong>Limitações:</strong> — Foco em Kafka (não cataloga DBs, warehouses) — Menos recursos de glossário de negócio — Licença comercial</p>
+<h2>OpenMetadata para Kafka</h2>
+<p><strong>OpenMetadata</strong> é uma plataforma open source de Data Catalog que suporta Kafka nativamente [11]:</p>
+<h3>Configuração do Connector</h3>
+<pre><code># openmetadata-kafka-ingestion.yaml
+source:
+  type: kafka
+  serviceName: kafka-production
+  serviceConnection:
+    config:
+      type: Kafka
+      bootstrapServers: "kafka:9092"
+      schemaRegistryURL: "http://schema-registry:8081"
+      consumerConfig:
+        security.protocol: SASL_SSL
+        sasl.mechanism: PLAIN
+        sasl.jaas.config: "..."
+      schemaRegistryConfig:
+        basic.auth.credentials.source: USER_INFO
+        basic.auth.user.info: "key:secret"
+  sourceConfig:
+    config:
+      type: MessagingMetadata
+      topicFilterPattern:
+        includes:
+          - "vendas.*"
+          - "pagamentos.*"
+        excludes:
+          - ".*_retry$"
+          - ".*_dlq$"
+
+sink:
+  type: metadata-rest
+  config:
+    api_endpoint: http://openmetadata:8585/api
+
+workflowConfig:
+  openMetadataServerConfig:
+    hostPort: http://openmetadata:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "..."</code></pre>
+<h3>Executando Ingestion</h3>
+<pre><code># Instalar o connector
+pip install openmetadata-ingestion[kafka]
+
+# Executar ingestion
+metadata ingest -c openmetadata-kafka-ingestion.yaml</code></pre>
+<h3>Documentando Topics no OpenMetadata</h3>
+<pre><code># Adicionar metadata via API
+topic:
+  name: vendas.pedidos.criado.v1
+  displayName: Pedido Criado
+  description: |
+    Evento emitido quando um pedido é finalizado no checkout.
+
+    ## Uso
+    - Triggera processamento de pagamento
+    - Alimenta dashboards de vendas
+    - Base para fraud detection
+
+  owner:
+    name: Squad Checkout
+    type: team
+
+  domain: Vendas
+
+  tags:
+    - PII.Sensitive
+    - LGPD.PersonalData
+    - Tier.Tier1
+
+  glossaryTerms:
+    - Pedido
+    - Checkout</code></pre>
+<h2>Interface do OpenMetadata</h2>
+<figure><img src="../../assets/blog/kK6H8m6aLx3eOnKvGlWijg.webp" width="1024" height="784" loading="lazy" decoding="async" alt="Interface do OpenMetadata — detalhe de um topic com description, schema, tags e lineage"><figcaption>Interface do OpenMetadata — detalhe de um topic com description, schema, tags e lineage</figcaption></figure>
+<p>A interface mostra todas as informações consolidadas: descrição do topic, owner (Squad Checkout), domain (Vendas), tier (Tier1), quality score (98%), tags de classificação (PII, LGPD, Revenue), schema Avro completo com documentação por campo, e o lineage mostrando a cadeia completa — desde o PostgreSQL CDC até os consumidores (Fraud Detection, Analytics, BigQuery Sink).</p>
+<div class="tbl"><table><thead><tr><th>Aspecto</th><th>Confluent Stream Catalog</th><th>Lenses.io</th><th>OpenMetadata</th></tr></thead><tbody><tr><td>Licença</td><td>Comercial (Stream Governance)</td><td>Comercial</td><td>Open Source (Apache 2.0)</td></tr><tr><td>Deploy</td><td>Managed (Confluent Cloud)</td><td>Self-hosted / SaaS</td><td>Self-hosted</td></tr><tr><td>Kafka Integration</td><td>Nativo, automático</td><td>Nativo, automático</td><td>Via connector</td></tr><tr><td>Multi-Kafka</td><td>Confluent apenas</td><td>Qualquer vendor ✅</td><td>Qualquer vendor</td></tr><tr><td>Schema Registry</td><td>Integração nativa</td><td>Integração nativa</td><td>Suporta Confluent SR</td></tr><tr><td>Lineage</td><td>Automático</td><td>Automático (Topology)</td><td>Manual ou OpenLineage</td></tr><tr><td>SQL para Kafka</td><td>❌ Limitado</td><td>✅ SQL Studio completo</td><td>❌</td></tr><tr><td>Data Policies/PII</td><td>Via rules</td><td>✅ Mascaramento nativo</td><td>Tags manuais</td></tr><tr><td>Multi-source</td><td>Kafka-focused</td><td>Kafka-focused</td><td>DBs, warehouses, etc. ✅</td></tr><tr><td>Glossário de Negócio</td><td>✅ Business metadata</td><td>⚠️ Básico</td><td>✅ Completo</td></tr><tr><td>Data Portal</td><td>✅ Incluído</td><td>⚠️ Via UI</td><td>❌ Terceiros</td></tr><tr><td>Custo</td><td>~$1/hora (Advanced)</td><td>Licença anual</td><td>Infraestrutura própria</td></tr></tbody></table></div>
+<h2>Quando Usar Cada Um</h2>
+<p><strong>Use Confluent Stream Catalog quando:</strong> — Já está no Confluent Cloud — Precisa de setup zero — Lineage automático é crítico — Precisa de Data Portal integrado</p>
+<p><strong>Use Lenses.io quando:</strong> — Tem múltiplos clusters de diferentes vendors — Precisa de SQL para explorar dados — Compliance (LGPD) com mascaramento é prioridade — Quer catálogo + developer experience juntos</p>
+<p><strong>Use OpenMetadata quando:</strong> — Precisa de catálogo multi-source (Kafka + DBs + warehouses) — Budget é restrito (open source) — Quer controle total e customização — Glossário de negócio robusto é importante</p>
+<h2>Implementando um Data Catalog Efetivo</h2>
+<pre><code>1. Defina Padrões de Metadados
+# standards/topic-metadata.yaml
+required:
+  - displayName        # Nome amigável
+  - description        # Descrição mínima 50 chars
+  - owner              # Time responsável
+  - domain             # Domínio de negócio
+  - tier               # Tier1, Tier2, Tier3
+
+recommended:
+  - glossaryTerms      # Termos do glossário
+  - sla                # SLAs documentados
+  - dataContract       # Link para contrato
+
+pii_fields:
+  required:
+    - tag: PII.*       # Tag de classificação
+    - retention        # Período de retenção
+
+2. Automatize a Coleta
+# scripts/catalog_sync.py
+from confluent_kafka.schema_registry import SchemaRegistryClient
+from openmetadata.ingestion.api.common import Entity
+
+def sync_topic_metadata(topic_name: str):
+    """Sincroniza metadados do Schema Registry para o catálogo."""
+
+    # Buscar schema
+    sr_client = SchemaRegistryClient({'url': SR_URL})
+    schema = sr_client.get_latest_version(f"{topic_name}-value")
+
+    # Extrair metadados
+    metadata = {
+        'name': topic_name,
+        'schema_type': schema.schema.schema_type,
+        'schema_version': schema.version,
+        'fields': extract_fields(schema.schema.schema_str),
+        'created_at': get_topic_creation_time(topic_name)
+    }
+
+    # Enriquecer com business metadata
+    business_meta = load_business_metadata(topic_name)
+    metadata.update(business_meta)
+
+    # Publicar no catálogo
+    publish_to_catalog(metadata)
+
+    return metadata
+
+3. Estabeleça Governança
+# governance/data-catalog-policy.yaml
+ownership:
+  rule: "Todo topic deve ter owner definido"
+  enforcement: block_creation
+
+documentation:
+  rule: "Descrição mínima de 50 caracteres"
+  enforcement: warning
+
+pii_classification:
+  rule: "Campos PII devem ser tagueados"
+  enforcement: block_production
+  scan: automated  # Scan automático de PII
+
+quality:
+  rule: "Tier1 topics devem ter quality checks"
+  enforcement: warning
+
+4. Meça Adoção
+# metrics/catalog-adoption.yaml
+metrics:
+  catalog_coverage:
+    formula: documented_topics / total_topics
+    target: 95%
+
+  metadata_completeness:
+    formula: filled_fields / required_fields
+    target: 90%
+
+  search_success_rate:
+    formula: searches_with_results / total_searches
+    target: 85%
+
+  time_to_discovery:
+    formula: avg_time_from_search_to_access
+    target: &lt; 30 minutes
+
+  user_adoption:
+    formula: monthly_active_users / total_developers
+    target: 80%</code></pre>
+<h2>Melhores Práticas</h2>
+<h2>Para Times de Plataforma</h2>
+<ul><li><strong>Automatize ingestion</strong>: Não dependa de documentação manual</li><li><strong>Defina padrões antes de escalar</strong>: Governança desde o início</li><li><strong>Integre no workflow</strong>: Catalogação como parte do CI/CD</li><li><strong>Meça adoção</strong>: Se ninguém usa, não tem valor</li></ul>
+<h2>Para Desenvolvedores</h2>
+<ul><li><strong>Documente ao criar</strong>: É mais fácil no momento da criação</li><li><strong>Use o catálogo primeiro</strong>: Antes de perguntar no Slack</li><li><strong>Mantenha atualizado</strong>: Atualize quando mudar</li><li><strong>Contribua com feedback</strong>: Ratings, comentários, correções</li></ul>
+<h2>Para Data Stewards</h2>
+<ul><li><strong>Revise regularmente</strong>: Metadados ficam stale</li><li><strong>Classifique PII proativamente</strong>: Use scanning automático</li><li><strong>Conecte ao glossário</strong>: Termos de negócio padronizados</li><li><strong>Monitore qualidade</strong>: Metadados ruins = catálogo inútil</li></ul>
+<h2>Exemplo Completo: E-commerce</h2>
+<h3>Catalogando o Domínio de Vendas</h3>
+<pre><code># domains/vendas.yaml
+domain:
+  name: Vendas
+  description: |
+    Domínio responsável por todo o ciclo de vida de vendas,
+    desde a criação do pedido até a entrega.
+
+  owner:
+    team: Tribe Vendas
+    contact: vendas@empresa.com
+
+  topics:
+    - name: vendas.pedidos.criado.v1
+      tier: Tier1
+      description: Pedido finalizado no checkout
+      owner: Squad Checkout
+      consumers:
+        - fraud-detection
+        - pagamentos
+        - analytics
+
+    - name: vendas.pedidos.atualizado.v1
+      tier: Tier2
+      description: Status do pedido atualizado
+      owner: Squad Fulfillment
+
+    - name: vendas.pedidos.entregue.v1
+      tier: Tier2
+      description: Pedido entregue ao cliente
+      owner: Squad Logística
+
+  glossary:
+    - term: Pedido
+      definition: Conjunto de itens comprados por um cliente
+
+    - term: Checkout
+      definition: Processo de finalização da compra
+
+    - term: GMV
+      definition: Gross Merchandise Value - valor bruto de vendas</code></pre>
+<h3>Resultado no Catálogo</h3>
+<pre><code>📂 Domínio: Vendas
+├── 📦 vendas.pedidos.criado.v1
+│   ├── Owner: Squad Checkout
+│   ├── Tier: Tier1 ⭐
+│   ├── Tags: [PII] [LGPD] [Revenue]
+│   ├── Quality: 99.8%
+│   └── Consumers: 8
+│
+├── 📦 vendas.pedidos.atualizado.v1
+│   ├── Owner: Squad Fulfillment
+│   ├── Tier: Tier2
+│   ├── Tags: [Revenue]
+│   ├── Quality: 99.5%
+│   └── Consumers: 5
+│
+└── 📦 vendas.pedidos.entregue.v1
+    ├── Owner: Squad Logística
+    ├── Tier: Tier2
+    ├── Tags: [Revenue]
+    ├── Quality: 98.9%
+    └── Consumers: 3</code></pre>
+<h2>Conclusão</h2>
+<p>Um Data Catalog é essencial para escalar arquiteturas de streaming:</p>
+<ol><li><strong>Descoberta self-service</strong> reduz tempo gasto procurando dados</li><li><strong>Metadados de negócio</strong> traduzem dados técnicos para contexto</li><li><strong>Lineage</strong> permite análise de impacto antes de mudanças</li><li><strong>Governança integrada</strong> garante compliance e qualidade</li><li><strong>Colaboração</strong> multiplica o conhecimento organizacional</li></ol>
+<p>Com Confluent Stream Catalog, Lenses.io ou OpenMetadata, você pode transformar seus topics Kafka de <strong>dados invisíveis</strong> em <strong>ativos descobríveis</strong> — acelerando desenvolvimento e garantindo governança.</p>
+<h2>Recursos</h2>
+<ul><li><a href="https://docs.confluent.io/cloud/current/stream-governance/stream-catalog.html" target="_blank" rel="noopener">Confluent Stream Catalog</a></li><li><a href="https://docs.confluent.io/cloud/current/stream-governance/data-portal.html" target="_blank" rel="noopener">Confluent Data Portal</a></li><li><a href="https://docs.lenses.io/" target="_blank" rel="noopener">Lenses.io Documentation</a></li><li><a href="https://docs.open-metadata.org/latest/connectors/messaging/kafka" target="_blank" rel="noopener">OpenMetadata Kafka Connector</a></li><li><a href="https://docs.confluent.io/cloud/current/stream-governance/stream-lineage.html" target="_blank" rel="noopener">Stream Lineage</a></li></ul>
+<h2>Referências</h2>
+<ol><li><strong>Data Discovery Time</strong>: <a href="https://www.acceldata.io/blog/what-is-a-data-catalog-explore-its-benefits-use-cases-and-best-practices" target="_blank" rel="noopener">Acceldata — What is a Data Catalog</a></li><li><strong>Data Catalog Definition</strong>: <a href="https://www.secoda.co/learn/best-practices-for-data-cataloging" target="_blank" rel="noopener">Secoda — Best Practices for Data Cataloging</a></li><li>Reis, J. &amp; Housley, M. (2022). <em>Fundamentals of Data Engineering</em>. O’Reilly Media. Chapter 8: Metadata Management.</li><li><strong>Metadata Management</strong>: <a href="https://atlan.com/data-catalog-vs-metadata-management/" target="_blank" rel="noopener">Atlan — Data Catalog vs Metadata Management</a></li><li>Dehghani, Z. (2022). <em>Data Mesh: Delivering Data-Driven Value at Scale</em>. O’Reilly Media. Chapter 12: Data Product Discoverability.</li><li><strong>Types of Metadata</strong>: <a href="https://www.decube.io/post/data-catalog-metadata-management-guide" target="_blank" rel="noopener">Decube — Data Catalog &amp; Metadata Management Guide</a></li><li>Kleppmann, M. (2017). <em>Designing Data-Intensive Applications</em>. O’Reilly Media. Chapter 4: Encoding and Evolution.</li><li><strong>Confluent Stream Catalog</strong>: <a href="https://docs.confluent.io/cloud/current/stream-governance/stream-catalog.html" target="_blank" rel="noopener">Confluent Documentation — Stream Catalog</a></li><li><strong>Confluent Data Portal</strong>: <a href="https://www.confluent.io/blog/data-portal-stream-governance/" target="_blank" rel="noopener">Confluent Blog — Data Portal</a></li><li><strong>Lenses.io Data Catalog</strong>: <a href="https://lenses.io/" target="_blank" rel="noopener">Lenses.io Platform</a></li><li><strong>OpenMetadata Kafka</strong>: <a href="https://docs.open-metadata.org/latest/connectors/messaging/kafka" target="_blank" rel="noopener">OpenMetadata Documentation — Kafka Connector</a></li></ol>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/data-catalog-descoberta-e-documenta%C3%A7%C3%A3o-de-dados-em-streaming-521bae75c45b" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-03-31">31 mar. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('rings', 66), more: [{"href":"../../blog/data-lineage-streaming/index.html","ck":"waves","cs":67,"tag":"Governança","meta":"10 min","t":"Data Lineage: rastreando dados de ponta a ponta","d":"Como implementar data lineage em pipelines Kafka com CloudEvents, OpenLineage e Confluent Stream Lineage, e o que LGPD e GDPR exigem."},{"href":"../../blog/apache-kafka-coracao-streaming/index.html","ck":"flow","cs":61,"tag":"Fundamentos","meta":"4 min","t":"Apache Kafka: o coração do streaming moderno","d":"Por que as maiores empresas do mundo escolheram o Apache Kafka para processar trilhões de eventos em tempo real, e como ele funciona."},{"href":"../../blog/arquitetura-kafka-brokers-topics-partitions-offsets/index.html","ck":"nodes","cs":62,"tag":"Arquitetura","meta":"12 min","t":"Arquitetura Kafka: brokers, topics, partitions e offsets","d":"Como brokers, topics, partitions e offsets trabalham juntos na arquitetura distribuída do Apache Kafka para dar escala e resiliência."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>

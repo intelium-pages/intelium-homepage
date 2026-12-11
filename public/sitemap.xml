@@ -14,11 +14,11 @@
   <url><loc>https://intelium.ai/en/labs/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/academy/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/en/academy/</loc><lastmod>2026-10-29</lastmod></url>
-  <url><loc>https://intelium.ai/blog/</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://intelium.ai/blog/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://intelium.ai/en/blog/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/blog/negocio/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/en/blog/business/</loc><lastmod>2026-10-29</lastmod></url>
-  <url><loc>https://intelium.ai/blog/tecnico/</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://intelium.ai/blog/tecnico/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://intelium.ai/en/blog/technical/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/blog/ifood/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/blog/stone/</loc><lastmod>2026-10-29</lastmod></url>
@@ -62,4 +62,11 @@
   <url><loc>https://intelium.ai/en/blog/lenses-multicluster/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/contato/</loc><lastmod>2026-10-29</lastmod></url>
   <url><loc>https://intelium.ai/en/contact/</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://intelium.ai/blog/apache-kafka-coracao-streaming/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/arquitetura-kafka-brokers-topics-partitions-offsets/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/confluent-platform-ecossistema-enterprise-kafka/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/schema-registry-contratos-dados-avro/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/lenses-developer-experience-kafka/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/data-catalog-streaming/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://intelium.ai/blog/data-lineage-streaming/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<script src="../../scenes.js"></script>
+<script src="../../support.js"></script>
+<script src="../../viz.js" data-early=""></script>
+<script src="../../lead-api.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Data Contracts: o alicerce da governança em streaming · Intelium Blog</title>
+<meta name="description" content="Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs.">
+<link rel="canonical" href="https://intelium.ai/blog/schema-registry-contratos-dados-avro/">
+<link rel="alternate" hreflang="pt-BR" href="https://intelium.ai/blog/schema-registry-contratos-dados-avro/">
+<link rel="alternate" hreflang="x-default" href="https://intelium.ai/blog/schema-registry-contratos-dados-avro/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Intelium">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Data Contracts: o alicerce da governança em streaming · Intelium Blog">
+<meta property="og:description" content="Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs.">
+<meta property="og:url" content="https://intelium.ai/blog/schema-registry-contratos-dados-avro/">
+<meta property="og:image" content="https://intelium.ai/assets/og-intelium-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Data Contracts: o alicerce da governança em streaming","description":"Como contratos de dados no Confluent Schema Registry alinham produtores e consumidores em schema, regras de qualidade, metadata e SLAs.","inLanguage":"pt-BR","url":"https://intelium.ai/blog/schema-registry-contratos-dados-avro/","mainEntityOfPage":"https://intelium.ai/blog/schema-registry-contratos-dados-avro/","datePublished":"2026-02-13","author":{"@type":"Person","name":"Mateus Oliveira","url":"https://mateus-oliveira.medium.com/"},"publisher":{"@type":"Organization","name":"Intelium","url":"https://intelium.ai/"},"sameAs":"https://mateus-oliveira.medium.com/data-contracts-o-alicerce-da-governan%C3%A7a-em-streaming-d226d6611138"}</script>
+<script>document.documentElement.lang='pt-BR'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/ds/styles.css">
+
+<script src="../../assets/ds/ds-bundle.js"></script>
+<script src="../../viz.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../../assets/fonts/inter-latin.woff2) format('woff2')}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--font-body);color:var(--color-text);text-wrap:pretty;background:var(--color-bg)}
+a{color:var(--color-accent-300);text-decoration:none}a:hover{color:var(--color-accent-100)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-240}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-160px,80px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.nav-links{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:center;gap:24px;white-space:nowrap;font-size:14px}
+.nav-toggle{display:none}
+.nav-burger{display:none;flex:0 0 auto;width:40px;height:40px;align-items:center;justify-content:center;border-radius:var(--radius-md);cursor:pointer;color:var(--color-neutral-200)}
+.nav-burger:hover{background:var(--color-neutral-800)}
+.nav-burger svg{width:22px;height:22px}
+.nav-burger .ic-x{display:none}
+@media (max-width:900px){
+.nav-links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:8px 20px 20px;background:var(--color-bg);box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent),var(--shadow-lg);transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:16px;white-space:normal}
+.nav-links>a{padding:14px 4px;background:linear-gradient(to right,var(--color-neutral-700),transparent) bottom/100% 1px no-repeat}
+.nav-links>a.btn{margin-top:12px;background:none;justify-content:center}
+.nav-links>span{padding-top:16px;justify-content:center}
+.nav-burger{display:flex;margin-left:auto}
+.nav-toggle:checked~.nav-links{transform:none;opacity:1;pointer-events:auto}
+.nav-toggle:checked~.nav-burger .ic-menu{display:none}
+.nav-toggle:checked~.nav-burger .ic-x{display:block}
+.nav-toggle:focus-visible~.nav-burger{outline:2px solid var(--color-accent);outline-offset:2px}
+}
+/*mobile-a11y*/@media (max-width:720px){
+.btn,button[aria-pressed]{min-height:44px}
+a[title="English (US)"],a[title="Português (Brasil)"],a[title="English"],a[title="Português"]{min-width:44px;min-height:44px;justify-content:center;align-items:center;box-sizing:border-box}
+footer a:not(.btn){padding-block:11px;margin-block:-4px}
+a:not(.btn):not([style*="padding"]):not([style*="margin"]):not([style*="background"]):not([style*="border"]):not(footer a):not(.nav-links>a):not([title]){padding-block:11px;margin-block:-11px}
+span[style*="font-size:10px"],span[style*="font-size:10.5px"],span[style*="font-size:11px"],span[style*="font-size: 10px"],span[style*="font-size: 10.5px"],span[style*="font-size: 11px"]{font-size:12px!important}
+svg[viewBox="0 0 1200 540"] text{display:none}
+}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap}
+.nl-form .input{flex:1 1 220px;min-width:0}
+.nl-fields{display:flex}
+.nl-done{display:none}
+.nl-form:has(.nl-check:checked) .nl-fields{display:none}
+.nl-form:has(.nl-check:checked) .nl-done{display:flex}
+.post{display:flex;flex-direction:column;gap:18px;max-width:760px;min-width:0}
+.post h2{margin:22px 0 0;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.01em}
+.post h3{margin:10px 0 0;font-weight:500;font-size:19px;line-height:28px}
+.post p,.post li{margin:0;font-size:17px;line-height:28px;color:var(--color-neutral-100)}
+.post ul,.post ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.post strong{font-weight:600;color:var(--color-text)}
+.post a{overflow-wrap:anywhere}
+.post pre{margin:0;padding:16px 18px;border-radius:var(--radius-md);background:var(--color-neutral-800);box-shadow:inset 0 0 0 1px var(--color-neutral-700);overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-neutral-100);white-space:pre;tab-size:2}
+.post figure{margin:6px 0;display:flex;flex-direction:column;gap:10px}
+.post figure img{display:block;width:100%;height:auto;box-sizing:border-box;padding:12px;border-radius:var(--radius-md);background:#fff}
+.post figcaption{font-size:13px;line-height:20px;color:var(--color-neutral-400);text-align:center}
+.post .tbl{overflow-x:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-700)}
+.post table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:22px}
+.post th{text-align:left;font-weight:600;padding:10px 14px;background:var(--color-neutral-800);color:var(--color-text)}
+.post td{padding:10px 14px;vertical-align:top;color:var(--color-neutral-100);box-shadow:0 -1px 0 var(--color-neutral-700)}
+.post-meta{font-size:13px;line-height:20px;color:var(--color-neutral-400)}
+</style>
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+</helmet>
+<nav class="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;box-sizing:border-box;height:56px;margin:0;border-bottom:0;box-shadow:0 1px 0 color-mix(in srgb,var(--color-text) 6%,transparent);display:flex;align-items:center;gap:24px;padding:14px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--color-bg) 82%,transparent);backdrop-filter:blur(8px)">
+<a href="../../index.html" style="flex:0 0 auto"><span role="img" aria-label="Intelium" style="display:block;height:24px;width:156px;background:var(--img-logo,url(../../assets/ui/logo.png)) center/contain no-repeat"></span></a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu">
+<label for="nav-toggle" class="nav-burger" aria-hidden="true"><svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+<div class="nav-links">
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)">Sobre</a>
+<a href="../../servicos/index.html" style="color:var(--color-neutral-200)">Serviços</a>
+<a href="../../cases/index.html" style="color:var(--color-neutral-200)">Cases</a>
+<a href="../../labs/index.html" style="color:var(--color-neutral-200)">Labs</a>
+<a href="../../eventos/index.html" style="color:var(--color-neutral-200)">Eventos</a>
+<a href="../../academy/index.html" style="color:var(--color-neutral-200)">Academy</a>
+<a href="../../blog/index.html" style="color:var(--color-text)">Blog</a>
+<a href="../../contato/index.html" style="color:var(--color-neutral-200)">Contato</a>
+<span style="display:flex;gap:6px;align-items:center"><span title="Português (Brasil)" style="display:flex;padding:3px;border-radius:5px;box-shadow:0 0 0 1px var(--color-accent-500)"><span role="img" aria-label="Português (Brasil)" style="display:block;width:22px;height:16px;background:var(--img-flag-br,url(../../assets/ui/flag-br.svg)) center/contain no-repeat"></span></span><a href="../../en/blog/index.html" title="English (US)" style="display:flex;padding:3px;border-radius:5px;opacity:.55;transition:opacity .2s" style-hover="opacity:1"><span role="img" aria-label="English (US)" style="display:block;width:22px;height:16px;background:var(--img-flag-us,url(../../assets/ui/flag-us.svg)) center/contain no-repeat"></span></a></span>
+</div>
+</nav>
+<header style="position:relative;overflow:hidden">
+<div style="position:absolute;right:-200px;top:-260px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-accent-700) 55%,transparent),transparent);animation:drift 18s ease-in-out infinite;will-change:transform;pointer-events:none"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,96px) clamp(20px,5vw,72px) clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<a href="../../blog/tecnico/index.html" style="font-size:14px;animation:rise 1s cubic-bezier(.2,.7,.2,1) both">← Artigos técnicos</a>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:rise 1s cubic-bezier(.2,.7,.2,1) .05s both"><span class="tag tag-accent">Governança</span><span class="tag tag-outline">Schema Registry</span><span style="font-size:12px;color:var(--color-neutral-400)">9 min de leitura</span></div>
+<h1 style="margin:0 0 0 -.03em;font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.12;letter-spacing:-.02em;max-width:880px;animation:rise 1s cubic-bezier(.2,.7,.2,1) .15s both">Data Contracts: o alicerce da governança em streaming</h1>
+<p style="margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;max-width:720px;color:var(--color-neutral-200);animation:rise 1s cubic-bezier(.2,.7,.2,1) .3s both">Como acordos formais entre produtores e consumidores garantem qualidade, consistência e confiança em arquiteturas de dados em tempo real.</p>
+<span class="post-meta" style="animation:rise 1s cubic-bezier(.2,.7,.2,1) .4s both">Por Mateus Oliveira · <time datetime="2026-02-13">13 fev. 2026</time></span>
+</div>
+</header>
+<article style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(64px,8vw,104px);display:flex;flex-direction:column;gap:40px">
+<div style="position:relative;width:100%;max-width:880px;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--color-neutral-800)">{{ cover }}</div>
+<div class="post">
+<h2>Introdução</h2>
+<p>Nos artigos anteriores, exploramos o <a href="../../blog/apache-kafka-coracao-streaming/index.html">Apache Kafka</a> e o <a href="../../blog/confluent-platform-ecossistema-enterprise-kafka/index.html">ecossistema Confluent</a>. Vimos que o Schema Registry garante compatibilidade de schemas. Mas em organizações com dezenas de equipes e centenas de topics, surge um problema maior: <strong>como garantir que produtores e consumidores tenham expectativas alinhadas sobre os dados?</strong></p>
+<p>Segundo o relatório Data Streaming Report 2025, <strong>67% dos líderes de TI citam baixa qualidade de dados</strong> como um desafio crítico, e <strong>63% apontam silos de dados</strong> como barreira para integração [1]. A raiz desses problemas está na falta de acordos claros entre quem produz e quem consome dados.</p>
+<p>A solução está nos <strong>Data Contracts</strong> — acordos formais que definem não apenas a estrutura dos dados, mas também semântica, qualidade, SLAs e responsabilidades.</p>
+<p><strong>Neste artigo, você vai aprender:</strong></p>
+<ul><li>O que são Data Contracts e por que são essenciais para streaming</li><li>Como implementar Data Contracts com Confluent Schema Registry</li><li>Definir regras de qualidade, metadata e tags</li><li>Exemplos práticos de um e-commerce com pedidos e pagamentos</li><li>Ciclo de vida e evolução de contratos</li></ul>
+<h2>O Que São Data Contracts?</h2>
+<p>Um <strong>Data Contract</strong> é um acordo formal entre um componente upstream (produtor) e componentes downstream (consumidores) sobre a estrutura, semântica, qualidade e termos de uso dos dados [2].</p>
+<p>Pense em uma API, mas para dados. Assim como uma API REST define endpoints, parâmetros e respostas esperadas, um Data Contract define:</p>
+<figure><img src="../../assets/blog/hucefIAVoqDTCpdNHn6NUA.webp" width="870" height="400" loading="lazy" decoding="async" alt="Anatomia de um Data Contract"><figcaption>Anatomia de um Data Contract</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>Componente</th><th>Descrição</th><th>Exemplo</th></tr></thead><tbody><tr><td>Schema</td><td>Estrutura dos dados (campos, tipos)</td><td>pedido_id: string, total: decimal</td></tr><tr><td>Metadata</td><td>Informações sobre o dado (owner, domínio)</td><td>Owner: Squad Pedidos, Domínio: Vendas</td></tr><tr><td>Tags</td><td>Classificações (PII, criticidade)</td><td>PII.Sensitive, Tier1</td></tr><tr><td>Quality Rules</td><td>Regras de validação</td><td>total &gt; 0, cliente_id não nulo</td></tr><tr><td>SLAs</td><td>Acordos de nível de serviço</td><td>Latência p95 &lt; 100ms, Disponibilidade 99.99%</td></tr></tbody></table></div>
+<h2>Por Que Data Contracts São Essenciais?</h2>
+<h2>O Problema: Sem Contrato</h2>
+<p>Sem Data Contracts, cada equipe faz suposições diferentes:</p>
+<p>Squad Pedidos (Producer):<br> — Envia campo “valor” como float<br> — Às vezes envia null quando há erro<br> — Muda o schema sem avisar<br> <br> Squad Pagamentos (Consumer):<br> — Espera campo “total” como decimal<br> — Assume que nunca é null<br> — Quebra quando schema muda</p>
+<p><strong>Resultado</strong>: Falhas em produção, dados inconsistentes, desconfiança entre equipes.</p>
+<h2>A Solução: Com Contrato</h2>
+<p>Com Data Contracts, as expectativas são explícitas:</p>
+<pre><code># Contrato formal entre Pedidos e Pagamentos
+schema:
+  total:
+    type: decimal
+    precision: 15
+    scale: 2
+    required: true
+    description: "Valor total do pedido em BRL"
+
+quality:
+  rules:
+    - total &gt; 0
+    - total &lt;= 1000000
+
+sla:
+  availability: 99.99%
+  latency_p95: 100ms</code></pre>
+<p><strong>Resultado</strong>: Produtores validam antes de enviar, consumidores confiam nos dados recebidos.</p>
+<h2>Data Contracts no Confluent Schema Registry</h2>
+<p>O Confluent Schema Registry oferece suporte nativo a Data Contracts através de três recursos [3]:</p>
+<p>1. <strong>Metadata</strong>: Informações adicionais sobre o schema</p>
+<p>2. <strong>Tags</strong>: Classificações e categorias</p>
+<p>3. <strong>Rules</strong>: Regras de validação e transformação</p>
+<h2>Estrutura Completa</h2>
+<pre><code>{
+  "schema": "...",
+  "schemaType": "AVRO",
+  "metadata": {
+    "properties": {
+      "owner": "squad-pedidos",
+      "domain": "vendas",
+      "tier": "tier1",
+      "slack": "#squad-pedidos"
+    }
+  },
+  "ruleSet": {
+    "domainRules": [
+      {
+        "name": "validateTotal",
+        "kind": "CONDITION",
+        "mode": "WRITE",
+        "type": "CEL",
+        "expr": "message.total &gt; 0 &amp;&amp; message.total &lt;= 1000000"
+      }
+    ]
+  }
+}</code></pre>
+<h2>Exemplo Prático: E-commerce</h2>
+<p>Vamos implementar Data Contracts para um e-commerce com dois eventos principais: pedidos e pagamentos.</p>
+<ol><li>Schema Avro com Data Contract</li></ol>
+<pre><code>Topic: vendas.pedidos.criado.v1
+{
+  "type": "record",
+  "name": "PedidoCriado",
+  "namespace": "br.com.ecommerce.vendas",
+  "doc": "Evento emitido quando um novo pedido é criado no checkout",
+  "fields": [
+    {
+      "name": "pedido_id",
+      "type": "string",
+      "doc": "Identificador único do pedido (UUID)"
+    },
+    {
+      "name": "cliente_id",
+      "type": "string",
+      "doc": "Identificador do cliente que fez o pedido"
+    },
+    {
+      "name": "total",
+      "type": {
+        "type": "bytes",
+        "logicalType": "decimal",
+        "precision": 15,
+        "scale": 2
+      },
+      "doc": "Valor total do pedido em BRL"
+    },
+    {
+      "name": "itens",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "ItemPedido",
+          "fields": [
+            {"name": "produto_id", "type": "string"},
+            {"name": "quantidade", "type": "int"},
+            {"name": "preco_unitario", "type": {"type": "bytes", "logicalType": "decimal", "precision": 15, "scale": 2}}
+          ]
+        }
+      },
+      "doc": "Lista de itens do pedido"
+    },
+    {
+      "name": "created_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Timestamp de criação do pedido"
+    }
+  ]
+}</code></pre>
+<p>2. Registrando com Metadata e Tags</p>
+<pre><code>from confluent_kafka.schema_registry import SchemaRegistryClient, Schema
+
+sr_client = SchemaRegistryClient({'url': 'http://schema-registry:8081'})
+
+# Schema Avro
+schema_str = """..."""  # Schema acima
+
+# Metadata do Data Contract
+metadata = {
+    "properties": {
+        "owner": "squad-checkout",
+        "domain": "vendas",
+        "tier": "tier1",
+        "contact": "checkout@ecommerce.com",
+        "slack": "#squad-checkout",
+        "documentation": "https://docs.internal/events/pedido-criado"
+    },
+    "tags": [
+        {"name": "PII.CustomerID", "path": "cliente_id"},
+        {"name": "Criticality.High"},
+        {"name": "LGPD.PersonalData"}
+    ]
+}
+
+# Regras de validação (CEL - Common Expression Language)
+rule_set = {
+    "domainRules": [
+        {
+            "name": "validateTotal",
+            "kind": "CONDITION",
+            "mode": "WRITE",
+            "type": "CEL",
+            "expr": "message.total &gt; 0"
+        },
+        {
+            "name": "validateItens",
+            "kind": "CONDITION",
+            "mode": "WRITE",
+            "type": "CEL",
+            "expr": "size(message.itens) &gt; 0"
+        }
+    ]
+}
+
+# Registrar schema com Data Contract
+schema = Schema(
+    schema_str=schema_str,
+    schema_type="AVRO",
+    metadata=metadata,
+    rule_set=rule_set
+)
+
+schema_id = sr_client.register_schema(
+    subject_name="vendas.pedidos.criado.v1-value",
+    schema=schema
+)
+
+print(f"Schema registrado com ID: {schema_id}")</code></pre>
+<p>3.Producer com Validação de Contrato</p>
+<pre><code>from confluent_kafka import Producer
+from confluent_kafka.serialization import SerializationContext, MessageField
+from confluent_kafka.schema_registry.avro import AvroSerializer
+from confluent_kafka.schema_registry import SchemaRegistryClient
+from data_gen.generators.financial import TransactionGenerator
+from decimal import Decimal
+from datetime import datetime
+
+# Configuração
+sr_client = SchemaRegistryClient({'url': 'http://schema-registry:8081'})
+
+# Buscar schema com regras de Data Contract
+schema = sr_client.get_latest_version("banking.transactions-value")
+
+avro_serializer = AvroSerializer(
+    sr_client,
+    schema.schema.schema_str,
+    conf={'auto.register.schemas': False}  # Usar schema existente
+)
+
+producer = Producer({
+    'bootstrap.servers': 'localhost:29092',
+    'acks': 'all'
+})
+
+# Gerador de transações bancárias realistas
+tx_gen = TransactionGenerator(seed=42)
+
+def transaction_to_dict(tx) -&gt; dict:
+    """Converte transação data-gen para dict compatível com o contrato."""
+    return {
+        'transaction_id': tx.transaction_id,
+        'account_id': tx.account_id,
+        'transaction_type': tx.transaction_type,
+        'amount': float(tx.amount),
+        'direction': tx.direction,
+        'counterparty_key': tx.counterparty_key,
+        'counterparty_name': tx.counterparty_name,
+        'description': tx.description,
+        'timestamp': int(tx.timestamp.timestamp() * 1000),
+        'status': tx.status,
+        'pix_e2e_id': tx.pix_e2e_id,
+        'pix_key_type': tx.pix_key_type
+    }
+
+def enviar_transacao(transaction: dict) -&gt; None:
+    """Envia transação para Kafka com validação do Data Contract."""
+    try:
+        # Serialização inclui validação das regras CEL
+        value = avro_serializer(
+            transaction,
+            SerializationContext("banking.transactions", MessageField.VALUE)
+        )
+
+        producer.produce(
+            topic="banking.transactions",
+            key=transaction['account_id'].encode('utf-8'),
+            value=value,
+            callback=lambda err, msg: print(
+                f"Erro: {err}" if err else f"Transação {transaction['transaction_id']} enviada"
+            )
+        )
+        producer.flush()
+
+    except Exception as e:
+        # Regra do Data Contract falhou
+        print(f"Violação do Data Contract: {e}")
+        raise
+
+# Exemplo de uso com dados realistas
+transaction = tx_gen.generate(account_id="ACC-456789")
+tx_dict = transaction_to_dict(transaction)
+
+enviar_transacao(tx_dict)
+# Output: Transação 7f8a9b2c-... enviada</code></pre>
+<p>4.Consumer com Confiança no Contrato</p>
+<pre><code>from confluent_kafka import Consumer
+from confluent_kafka.schema_registry import SchemaRegistryClient
+from confluent_kafka.schema_registry.avro import AvroDeserializer
+from confluent_kafka.serialization import SerializationContext, MessageField
+
+sr_client = SchemaRegistryClient({'url': 'http://schema-registry:8081'})
+
+avro_deserializer = AvroDeserializer(
+    sr_client,
+    conf={'use.latest.version': True}
+)
+
+consumer = Consumer({
+    'bootstrap.servers': 'localhost:29092',
+    'group.id': 'fraud-detector',
+    'auto.offset.reset': 'earliest'
+})
+
+consumer.subscribe(['banking.transactions'])
+
+def processar_transacao(transaction: dict) -&gt; None:
+    """
+    Processa transação com confiança no Data Contract.
+
+    Garantias do contrato:
+    - amount &gt; 0 (validado na produção)
+    - transaction_type válido (PIX, TED, DOC, etc.)
+    - account_id presente (required no schema)
+    """
+    print(f"Processando transação {transaction['transaction_id']}")
+    print(f"  Conta: {transaction['account_id']}")
+    print(f"  Tipo: {transaction['transaction_type']}")
+    print(f"  Valor: R$ {transaction['amount']:.2f}")
+
+    # Pode confiar que amount &gt; 0, não precisa validar novamente
+    analisar_fraude(transaction['transaction_id'], transaction['amount'])
+
+try:
+    while True:
+        msg = consumer.poll(timeout=1.0)
+
+        if msg is None:
+            continue
+        if msg.error():
+            continue
+
+        transaction = avro_deserializer(
+            msg.value(),
+            SerializationContext(msg.topic(), MessageField.VALUE)
+        )
+
+        processar_transacao(transaction)
+
+finally:
+    consumer.close()</code></pre>
+<h2>Regras de Qualidade Avançadas</h2>
+<p>O Confluent Schema Registry suporta diferentes tipos de regras [4]:</p>
+<div class="tbl"><table><thead><tr><th>Tipo</th><th>Descrição</th><th>Uso</th></tr></thead><tbody><tr><td>CONDITION</td><td>Valida dados, rejeita se falhar</td><td>Garantir qualidade na entrada</td></tr><tr><td>TRANSFORM</td><td>Modifica dados</td><td>Mascarar PII, formatar campos</td></tr><tr><td>MIGRATE</td><td>Transforma entre versões</td><td>Schema evolution automático</td></tr></tbody></table></div>
+<pre><code>Exemplo: Proteção de PII
+{
+  "ruleSet": {
+    "domainRules": [
+      {
+        "name": "maskCPF",
+        "kind": "TRANSFORM",
+        "mode": "READ",
+        "type": "CEL",
+        "expr": "message.cpf.replaceAll('(\\\\d{3})\\\\d{6}(\\\\d{2})', '$1******$2')"
+      },
+      {
+        "name": "encryptEmail",
+        "kind": "TRANSFORM",
+        "mode": "WRITE",
+        "type": "ENCRYPT",
+        "tags": ["PII.Email"],
+        "params": {
+          "encrypt.kek.name": "pii-key",
+          "encrypt.kms.type": "gcp-kms"
+        }
+      }
+    ]
+  }
+}
+Exemplo: Validação de Negócio
+{
+  "ruleSet": {
+    "domainRules": [
+      {
+        "name": "validatePedidoCompleto",
+        "kind": "CONDITION",
+        "mode": "WRITE",
+        "type": "CEL",
+        "expr": "message.total &gt; 0 &amp;&amp; size(message.itens) &gt; 0 &amp;&amp; message.cliente_id != ''"
+      },
+      {
+        "name": "validateLimiteValor",
+        "kind": "CONDITION",
+        "mode": "WRITE",
+        "type": "CEL",
+        "expr": "message.total &lt;= 100000",
+        "doc": "Pedidos acima de R$100k requerem aprovação manual"
+      },
+      {
+        "name": "validateFreshness",
+        "kind": "CONDITION",
+        "mode": "WRITE",
+        "type": "CEL",
+        "expr": "message.created_at &gt; (now() - duration('5m'))",
+        "doc": "Rejeita eventos com mais de 5 minutos de atraso"
+      }
+    ]
+  }
+}</code></pre>
+<h2>Ciclo de Vida do Data Contract</h2>
+<figure><img src="../../assets/blog/9k_LHXpsidlyZYfv8MAD9w.webp" width="840" height="373" loading="lazy" decoding="async" alt="Ciclo de Vida — Design, Review, Implement, Operate &amp; Evolve"><figcaption>Ciclo de Vida — Design, Review, Implement, Operate &amp; Evolve</figcaption></figure>
+<h2>1. Design</h2>
+<pre><code># datacontract.yaml (Open Data Contract Standard)
+dataContractSpecification: 0.9.3
+id: vendas-pedido-criado
+version: 1.0.0
+
+info:
+  title: Pedido Criado
+  owner: Squad Checkout
+  domain: Vendas
+  description: Evento emitido quando um pedido é criado no checkout
+
+servers:
+  production:
+    type: kafka
+    host: kafka.ecommerce.com:9092
+    topic: vendas.pedidos.criado.v1
+    format: avro
+
+terms:
+  sla:
+    availability: 99.99%
+    latency_p95: 100ms
+    freshness: 5s
+
+quality:
+  - field: total
+    rule: "&gt; 0"
+  - field: itens
+    rule: "size &gt; 0"</code></pre>
+<h2>2. Review</h2>
+<p>Checklist de revisão do Data Contract:</p>
+<p>☐ Schema segue naming conventions (dominio.entidade.acao.v{major})</p>
+<p>☐ Campos PII identificados e taggeados</p>
+<p>☐ Owner e contact definidos</p>
+<p>☐ SLAs realistas e acordados com consumidores</p>
+<p>☐ Regras de qualidade cobrem casos críticos</p>
+<p>☐ Compatibilidade backward verificada</p>
+<h2>3. Implement</h2>
+<pre><code># Registrar schema com Data Contract
+curl -X POST http://schema-registry:8081/subjects/vendas.pedidos.criado.v1-value/versions \
+  -H "Content-Type: application/vnd.schemaregistry.v1+json" \
+  -d @schema-with-contract.json
+
+# Verificar registro
+curl http://schema-registry:8081/subjects/vendas.pedidos.criado.v1-value/versions/latest</code></pre>
+<h2>4. Operate</h2>
+<pre><code>-- Monitorar qualidade em tempo real (Flink SQL)
+CREATE VIEW contract_violations AS
+SELECT
+  TUMBLE_START(event_time, INTERVAL '1' MINUTE) as window_start,
+  COUNT(*) FILTER (WHERE total &lt;= 0) as invalid_total,
+  COUNT(*) FILTER (WHERE itens IS NULL OR CARDINALITY(itens) = 0) as empty_itens,
+  COUNT(*) as total_events
+FROM pedidos
+GROUP BY TUMBLE(event_time, INTERVAL '1' MINUTE);
+
+-- Alertar violações
+CREATE TABLE contract_alerts AS
+SELECT *
+FROM contract_violations
+WHERE invalid_total &gt; 0 OR empty_itens &gt; 0;</code></pre>
+<h2>5. Evolve</h2>
+<pre><code>{
+  "schema": "...",
+  "metadata": {
+    "properties": {
+      "version": "1.1.0",
+      "changelog": "Adicionado campo endereco_entrega (opcional)"
+    }
+  },
+  "ruleSet": {
+    "migrationRules": [
+      {
+        "name": "addEnderecoDefault",
+        "kind": "TRANSFORM",
+        "mode": "READ",
+        "type": "CEL",
+        "expr": "message.endereco_entrega ?? 'N/A'"
+      }
+    ]
+  }
+}</code></pre>
+<h2>Stream Governance na Confluent</h2>
+<p>Para implementar Data Contracts em escala, a Confluent oferece o <strong>Stream Governance</strong> [5]:</p>
+<div class="tbl"><table><thead><tr><th>Pacote</th><th>Recursos</th><th>Preço</th></tr></thead><tbody><tr><td>Essentials</td><td>Schema Registry básico, tags, catalog</td><td>~$0.25/hora</td></tr><tr><td>Advanced</td><td>+ Data Contracts (rules), lineage avançado, 99.99% SLA</td><td>~$1/hora</td></tr></tbody></table></div>
+<h2>Quando Usar Advanced?</h2>
+<ul><li>Regras de validação (CEL expressions)</li><li>Criptografia de PII automática</li><li>Lineage point-in-time</li><li>Organizações com requisitos de compliance (LGPD, PCI)</li></ul>
+<h2>Boas Práticas</h2>
+<h2>Faça</h2>
+<ul><li><strong>Defina contratos antes de implementar</strong>: Design-first, não code-first</li><li><strong>Inclua SLAs realistas</strong>: Baseados em métricas históricas</li><li><strong>Tagueie PII desde o início</strong>: Facilita compliance depois</li><li><strong>Versione semanticamente</strong>: MAJOR para breaking changes</li><li><strong>Documente em português</strong>: Facilita adoção pelas equipes</li></ul>
+<h2>Evite</h2>
+<ul><li><strong>Evite regras muito complexas</strong>: CEL tem limitações, valide edge cases</li><li><strong>Evite schemas sem owner</strong>: Sem dono = sem responsável por quebras</li><li><strong>Evite mudar contratos sem comunicar</strong>: Notifique consumidores antes</li></ul>
+<h2>Conclusão</h2>
+<p>Data Contracts são o alicerce da governança em streaming:</p>
+<p>1. <strong>Definem expectativas claras</strong> entre produtores e consumidores</p>
+<p>2. <strong>Garantem qualidade na origem</strong> com regras de validação</p>
+<p>3. <strong>Protegem dados sensíveis</strong> com tags e transformações</p>
+<p>4. <strong>Habilitam evolução segura</strong> com compatibilidade verificada</p>
+<p>5. <strong>Criam confiança</strong> entre equipes de uma organização</p>
+<p>Com o Confluent Schema Registry e Stream Governance Advanced, você pode implementar Data Contracts em escala, garantindo que seus dados em streaming sejam confiáveis, governados e de alta qualidade.</p>
+<h2>Recursos</h2>
+<ul><li><a href="https://datacontract.com/" target="_blank" rel="noopener">Data Contract Specification</a></li><li><a href="https://opendatacontract.com/" target="_blank" rel="noopener">Open Data Contract Standard (ODCS)</a></li><li><a href="https://docs.confluent.io/platform/current/schema-registry/fundamentals/data-contracts.html" target="_blank" rel="noopener">Confluent Schema Registry — Data Contracts</a></li><li><a href="https://docs.confluent.io/cloud/current/stream-governance/index.html" target="_blank" rel="noopener">Stream Governance</a></li></ul>
+<h2>Referências</h2>
+<p>1. <strong>Data Streaming Report 2025</strong>: <a href="https://www.confluent.io/resources/report/2025-data-streaming-report/" target="_blank" rel="noopener">Confluent — Data Streaming Report</a></p>
+<p>2. <strong>Data Contracts Concept</strong>: <a href="https://www.confluent.io/blog/data-contracts-confluent-schema-registry/" target="_blank" rel="noopener">Confluent Blog — Data Contracts</a></p>
+<p>3. <strong>Schema Registry Data Contracts</strong>: <a href="https://docs.confluent.io/platform/current/schema-registry/fundamentals/data-contracts.html" target="_blank" rel="noopener">Confluent Documentation — Data Contracts</a></p>
+<p>4. <strong>Data Contract Rules</strong>: <a href="https://docs.confluent.io/cloud/current/sr/fundamentals/data-contracts.html" target="_blank" rel="noopener">Confluent Cloud — Data Contracts</a></p>
+<p>5. <strong>Stream Governance Packages</strong>: <a href="https://docs.confluent.io/cloud/current/stream-governance/packages.html" target="_blank" rel="noopener">Confluent Documentation — Stream Governance Packages</a></p>
+<p>6. <strong>PII Protection with Data Contracts</strong>: <a href="https://www.confluent.io/blog/protect-pii-kafka-data-contracts/" target="_blank" rel="noopener">Confluent Blog — Protect PII</a></p>
+<p>7. <strong>Open Data Contract Standard</strong>: <a href="https://github.com/bitol-io/open-data-contract-standard" target="_blank" rel="noopener">ODCS GitHub</a></p>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:22px;padding-top:24px;background:linear-gradient(to right,var(--color-neutral-700),transparent) top/100% 1px no-repeat"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Sobre este artigo</span><span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Escrito por Mateus Oliveira, fundador da Intelium. Publicado originalmente no <a href="https://mateus-oliveira.medium.com/data-contracts-o-alicerce-da-governan%C3%A7a-em-streaming-d226d6611138" target="_blank" rel="noopener">Medium ↗</a> em <time datetime="2026-02-13">13 fev. 2026</time>.</span></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px"><span style="font-size:16px;font-weight:500">Quer aplicar isso no seu contexto?</span><a href="../../contato/index.html" class="btn btn-primary">Falar com o CoE →</a></div>
+</div>
+<section style="display:flex;flex-direction:column;gap:20px;padding-top:40px;background:linear-gradient(to right,transparent,var(--color-neutral-700) 48px calc(100% - 48px),transparent) top/100% 1px no-repeat">
+<span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent)">Mais artigos</span>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(clamp(calc(33.33% - 11px),calc((960px - 100%) * 999),calc(50% - 8px)),calc((520px - 100%) * 999))),1fr));gap:16px">
+<sc-for list="{{ more }}" as="u" hint-placeholder-count="3">
+<a href="{{ u.href }}" style="display:flex;flex-direction:column;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);overflow:hidden;transition:transform .3s,box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px var(--color-accent-700),var(--shadow-md)">
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--color-neutral-800)">{{ u.cover }}</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="tag tag-accent" style="white-space:nowrap">{{ u.tag }}</span><span style="font-size:12px;color:var(--color-neutral-400);white-space:nowrap">{{ u.meta }}</span></div>
+<h2 style="margin:0;font-weight:500;font-size:18px;line-height:24px">{{ u.t }}</h2>
+<p style="margin:0;font-size:14px;line-height:22px;color:var(--color-neutral-300)">{{ u.d }}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;font-size:14px;color:var(--color-accent-300);background:linear-gradient(to right,var(--color-neutral-700),var(--color-neutral-700)) top/100% 1px no-repeat">Ler artigo<span aria-hidden="true">→</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+</article>
+<footer style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,72px)">
+<div style="height:1px;background:linear-gradient(to right,transparent,var(--color-divider) 48px calc(100% - 48px),transparent)"></div>
+<div style="padding:56px 0 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px 64px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 320px;max-width:440px">
+<span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Newsletter</span>
+<span style="font-size:18px;font-weight:500;line-height:1.3">Intelium In Motion</span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">Mensal: o que mudou em Confluent, Kafka e Flink e o que isso significa para quem roda streaming em produção.</span>
+<form class="nl-form" data-newsletter="" action="#" onsubmit="return false">
+<div class="nl-fields" style="gap:8px;flex-wrap:wrap;flex:1 1 100%"><input type="email" class="input" required placeholder="voce@empresa.com" aria-label="E-mail" style="flex:1 1 200px;min-width:0"><label class="btn btn-primary" style="cursor:pointer"><input type="checkbox" class="nl-check" style="position:absolute;opacity:0;width:0;height:0">Assinar</label></div>
+<span class="nl-done" style="align-items:center;gap:8px;font-size:14px;color:var(--color-accent-300)">Obrigado. Você está na lista para a próxima edição.</span>
+</form>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span role="img" aria-label="Intelium" style="display:block;width:40px;height:40px;background:var(--img-isotipo,url(../../assets/ui/isotipo.png)) center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:22px;color:var(--color-neutral-300)">CoE Intelium.ai</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px 64px;font-size:14px;line-height:22px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Intelium</span>
+<a href="../../sobre/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Sobre</a><a href="../../servicos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Serviços</a><a href="../../cases/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cases</a><a href="../../eventos/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Eventos</a><a href="../../labs/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Labs</a><a href="../../academy/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Academy</a><a href="../../blog/index.html" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Blog</a><a href="#cookies" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Cookies</a></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-400)">Contato</span>
+<a href="mailto:contato@intelium.ai" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">contato@intelium.ai</a><a href="tel:+551128448000" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">+55 (11) 2844-8000</a><a href="https://www.linkedin.com/company/inteliumai/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">LinkedIn ↗</a><a href="https://www.youtube.com/@inteliumai" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">YouTube ↗</a><a href="https://www.instagram.com/inttelium/" target="_blank" rel="noopener" style="color:var(--color-neutral-200)" style-hover="color:var(--color-text)">Instagram ↗</a>
+<span style="color:var(--color-neutral-300)">Av. Pres. Juscelino Kubitschek, 2041, Bloco B<br>São Paulo · SP</span>
+<a href="../../contato/index.html" style="font-size:15px;margin-top:6px">Fale com o CoE →</a></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  t(pt, en) { return pt; }
+  scene(name, pt) { return window.InteliumScene ? window.InteliumScene(name, pt, React) : null; }
+  cover(kind, seed) { return window.InteliumCover ? window.InteliumCover(kind, seed, React) : null; }
+  renderVals() { return { cover: this.cover('bars', 64), more: [{"href":"../../blog/lenses-developer-experience-kafka/index.html","ck":"dots","cs":65,"tag":"Ferramentas","meta":"12 min","t":"Lenses: developer experience para Apache Kafka","d":"SQL Studio, topologia, data policies e multi-cluster: como o Lenses muda o dia a dia de quem desenvolve com Apache Kafka."},{"href":"../../blog/data-catalog-streaming/index.html","ck":"rings","cs":66,"tag":"Governança","meta":"11 min","t":"Data Catalog: descoberta e documentação de dados em streaming","d":"Como catalogar, documentar e descobrir dados em arquiteturas Kafka com Confluent Stream Catalog, Lenses e OpenMetadata."},{"href":"../../blog/data-lineage-streaming/index.html","ck":"waves","cs":67,"tag":"Governança","meta":"10 min","t":"Data Lineage: rastreando dados de ponta a ponta","d":"Como implementar data lineage em pipelines Kafka com CloudEvents, OpenLineage e Confluent Stream Lineage, e o que LGPD e GDPR exigem."}].map(u => ({ ...u, cover: this.cover(u.ck, u.cs) })) }; }
+}
+</script>
+</body>
+</html>
