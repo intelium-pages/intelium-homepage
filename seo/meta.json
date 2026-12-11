@@ -26,7 +26,7 @@
   "/cases/": { "description": "Como bancos e grandes empresas modernizaram integrações com Apache Kafka e Confluent: migrações em ondas e eventos em tempo real." },
   "/contato/": { "title": "Contato · Especialistas em Kafka e Confluent · Intelium" },
   "/labs/": { "title": "Intelium Labs · Ferramentas para migração e infra Kafka", "description": "Produtos da Intelium para acelerar projetos de streaming: framework de migração para Confluent e Infra Forge para infraestrutura Kafka como código." },
-  "/servicos/": { "title": "Consultoria Confluent e Apache Kafka · Serviços Intelium", "description": "Consultoria Confluent e Apache Kafka: assessment, arquitetura, implantação, migração e sustentação, com engenheiros Forward Deployed no seu time." },
+  "/servicos/": { "title": "Consultoria Confluent e Apache Kafka no Brasil · Intelium", "description": "Consultoria Confluent e Apache Kafka: assessment, arquitetura, implantação, migração e sustentação, com engenheiros Forward Deployed no seu time." },
   "/sobre/": { "title": "Sobre a Intelium · Especialistas em Data Streaming", "description": "Conheça a Intelium: time 100% certificado em Apache Kafka e Confluent, com base em São Paulo e atuação na América Latina. Parceira IBM em IBM Confluent." },
   "/en/": { "title": "Intelium · Data Streaming, Kafka and Confluent Consulting", "description": "Confluent and Apache Kafka consulting: center of excellence in Data Streaming and Streamhouse. Architecture, delivery and operations for Real-Time AI." },
   "/en/academy/": { "title": "Kafka, Confluent and Flink training · Intelium Academy", "description": "Technical tracks on Apache Kafka, Confluent Cloud, Schema Registry and Flink, from fundamentals to advanced operations. Workshops and dedicated cohorts." },
@@ -53,5 +53,5 @@
   "/en/blog/vortexa/": { "title": "Vortexa: 15% fewer Kafka management hours" },
   "/en/blog/walmart/": { "title": "Walmart: real-time inventory on 500 million events a day" },
   "/en/cases/": { "title": "Data Streaming case studies with Kafka and Confluent", "description": "How banks and large enterprises modernized integration with Apache Kafka and Confluent: wave-based migrations and real-time events." },
-  "/en/services/": { "title": "Confluent and Apache Kafka Consulting · Intelium Services", "description": "Confluent and Apache Kafka consulting: assessment, architecture, implementation, migration and support, with Forward Deployed Engineers in your team." }
+  "/en/services/": { "title": "Confluent and Apache Kafka Consulting in Brazil · Intelium", "description": "Confluent and Apache Kafka consulting: assessment, architecture, implementation, migration and support, with Forward Deployed Engineers in your team." }
 }
