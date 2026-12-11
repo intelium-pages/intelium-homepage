@@ -191,39 +191,39 @@ Topic: pedidos    PartitionCount: 6    ReplicationFactor: 3
 <h2>Exemplo Real: Garantindo Ordem de Pedidos por Cliente</h2>
 <p>Um cliente faz 3 pedidos em sequência. Precisamos garantir que sejam processados na ordem correta:</p>
 <pre><code>from confluent_kafka import Producer
- import json
- from datetime import datetime
- 
- producer = Producer({
- 'bootstrap.servers': 'localhost:9092',
- 'acks': 'all'
- })
- 
- def on_delivery(err, msg):
- if err:
- print(f'Falha no envio: {err}')
- else:
- print(f'Pedido enviado - Partition: {msg.partition()}, Offset: {msg.offset()}')
- 
- # Pedidos do mesmo cliente (cliente_id como chave)
- pedidos_cliente = [
- {'pedido_id': 'ped-001', 'cliente_id': 'cli-456', 'total': 150.00, 'itens': 2},
- {'pedido_id': 'ped-002', 'cliente_id': 'cli-456', 'total': 89.90, 'itens': 1},
- {'pedido_id': 'ped-003', 'cliente_id': 'cli-456', 'total': 320.00, 'itens': 5},
- ]
- 
- for pedido in pedidos_cliente:
- pedido['timestamp'] = datetime.now().isoformat()
- 
- # Usando cliente_id como chave: todos vão para mesma partition
- producer.produce(
- topic='pedidos',
- key=pedido['cliente_id'],
- value=json.dumps(pedido).encode('utf-8'),
- callback=on_delivery
- )
- 
- producer.flush()</code></pre>
+import json
+from datetime import datetime
+
+producer = Producer({
+    'bootstrap.servers': 'localhost:9092',
+    'acks': 'all'
+})
+
+def on_delivery(err, msg):
+    if err:
+        print(f'Falha no envio: {err}')
+    else:
+        print(f'Pedido enviado - Partition: {msg.partition()}, Offset: {msg.offset()}')
+
+# Pedidos do mesmo cliente (cliente_id como chave)
+pedidos_cliente = [
+    {'pedido_id': 'ped-001', 'cliente_id': 'cli-456', 'total': 150.00, 'itens': 2},
+    {'pedido_id': 'ped-002', 'cliente_id': 'cli-456', 'total': 89.90, 'itens': 1},
+    {'pedido_id': 'ped-003', 'cliente_id': 'cli-456', 'total': 320.00, 'itens': 5},
+]
+
+for pedido in pedidos_cliente:
+    pedido['timestamp'] = datetime.now().isoformat()
+
+    # Usando cliente_id como chave: todos vão para mesma partition
+    producer.produce(
+        topic='pedidos',
+        key=pedido['cliente_id'],
+        value=json.dumps(pedido).encode('utf-8'),
+        callback=on_delivery
+    )
+
+producer.flush()</code></pre>
 <pre><code>Saída:
 Pedido enviado - Partition: 2, Offset: 1000
 Pedido enviado - Partition: 2, Offset: 1001
@@ -241,39 +241,39 @@ Pedido enviado - Partition: 2, Offset: 1002</code></pre>
 <div class="tbl"><table><thead><tr><th>Offset</th><th>Descrição</th><th>Valor no Exemplo</th></tr></thead><tbody><tr><td>Log-Start-Offset</td><td>Mensagem mais antiga disponível</td><td>5.000</td></tr><tr><td>Committed-Offset</td><td>Último pagamento processado</td><td>9.500</td></tr><tr><td>Log-End-Offset</td><td>Próximo offset a ser atribuído</td><td>10.000</td></tr><tr><td>LAG</td><td>Pagamentos pendentes</td><td>500</td></tr></tbody></table></div>
 <p><strong>Consultando offsets:</strong></p>
 <pre><code># Ver lag do consumer group
- kafka-consumer-groups - bootstrap-server localhost:9092 \
- - describe - group detector-fraude
+kafka-consumer-groups --bootstrap-server localhost:9092 \
+  --describe --group detector-fraude
 Saída:
-GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
- detector-fraude pagamentos 0 9500 10000 500
- detector-fraude pagamentos 1 8200 8200 0
- detector-fraude pagamentos 2 7800 7900 100</code></pre>
+GROUP            TOPIC       PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG
+detector-fraude  pagamentos  0          9500            10000           500
+detector-fraude  pagamentos  1          8200            8200            0
+detector-fraude  pagamentos  2          7800            7900            100</code></pre>
 <h2>Trabalhando com Offsets em Python</h2>
 <pre><code>from confluent_kafka import Consumer, TopicPartition
- 
- consumer = Consumer({
- 'bootstrap.servers': 'localhost:9092',
- 'group.id': 'monitor-offsets',
- 'auto.offset.reset': 'earliest'
- })
- 
- def verificar_lag(topic: str) -&gt; None:
- """Verifica lag de todas as partitions de um topic."""
- consumer.subscribe([topic])
- consumer.poll(1.0) # Trigger assignment
- 
- for tp in consumer.assignment():
- low, high = consumer.get_watermark_offsets(tp)
- committed = consumer.committed([tp])[0]
- 
- lag = high - (committed.offset if committed.offset &gt; 0 else low)
- 
- print(f"Partition {tp.partition}: "
- f"disponíveis={high - low}, "
- f"lag={lag}")
- 
- verificar_lag('pagamentos')
- consumer.close()</code></pre>
+
+consumer = Consumer({
+    'bootstrap.servers': 'localhost:9092',
+    'group.id': 'monitor-offsets',
+    'auto.offset.reset': 'earliest'
+})
+
+def verificar_lag(topic: str) -&gt; None:
+    """Verifica lag de todas as partitions de um topic."""
+    consumer.subscribe([topic])
+    consumer.poll(1.0)  # Trigger assignment
+
+    for tp in consumer.assignment():
+        low, high = consumer.get_watermark_offsets(tp)
+        committed = consumer.committed([tp])[0]
+
+        lag = high - (committed.offset if committed.offset &gt; 0 else low)
+
+        print(f"Partition {tp.partition}: "
+              f"disponíveis={high - low}, "
+              f"lag={lag}")
+
+verificar_lag('pagamentos')
+consumer.close()</code></pre>
 <h2>Exemplo Real: Reprocessando Pedidos após Correção de Bug</h2>
 <p>Um bug no sistema calculou frete errado para 1.000 pedidos. Precisamos reprocessar a partir de um offset específico:</p>
 <pre><code>from confluent_kafka import Consumer, TopicPartition, KafkaError

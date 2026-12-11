@@ -199,18 +199,18 @@ JOIN clientes c ON p.cliente_id = c._key
 WHERE p.total &gt; 500;</code></pre>
 <h2>Debug de Problemas</h2>
 <pre><code>--Encontrar mensagens com erro
- SELECT *
- FROM vendas_pedidos
- WHERE status = 'ERROR'
- OR total &lt; 0
- OR cliente_id IS NULL;
- 
- --Ver distribuição por partition
- SELECT
- _partition,
- COUNT(*) as mensagens
- FROM vendas_pedidos
- GROUP BY _partition;</code></pre>
+SELECT *
+FROM vendas_pedidos
+WHERE status = 'ERROR'
+OR total &lt; 0
+OR cliente_id IS NULL;
+
+--Ver distribuição por partition
+SELECT
+_partition,
+COUNT(*) as mensagens
+FROM vendas_pedidos
+GROUP BY _partition;</code></pre>
 <p>Split-Screen: Comparar Ambientes (Lenses 6.0)</p>
 <pre><code>┌─────────────────────────────┬─────────────────────────────┐
 │  STAGING                    │  PRODUCTION                 │
@@ -259,36 +259,36 @@ FROM vendas_pedidos
 WHERE total &gt; 1000;</code></pre>
 <h2>Caso de Uso: Enriquecer Dados</h2>
 <pre><code>--Join stream com tabela de referência
- INSERT INTO pedidos_enriquecidos
- SELECT
- p.*,
- c.nome as cliente_nome,
- c.segmento,
- c.regiao
- FROM vendas_pedidos p
- JOIN clientes c ON p.cliente_id = c._key;</code></pre>
+INSERT INTO pedidos_enriquecidos
+SELECT
+p.*,
+c.nome as cliente_nome,
+c.segmento,
+c.regiao
+FROM vendas_pedidos p
+JOIN clientes c ON p.cliente_id = c._key;</code></pre>
 <h2>Caso de Uso: Agregar Métricas</h2>
 <pre><code>--Métricas em tempo real para dashboard
- INSERT INTO metricas_vendas
- SELECT
- TUMBLE_START(event_time, '5m') as janela,
- COUNT(*) as total_pedidos,
- SUM(total) as valor_total,
- AVG(total) as ticket_medio
- FROM vendas_pedidos
- GROUP BY TUMBLE(event_time, '5m');</code></pre>
+INSERT INTO metricas_vendas
+SELECT
+TUMBLE_START(event_time, '5m') as janela,
+COUNT(*) as total_pedidos,
+SUM(total) as valor_total,
+AVG(total) as ticket_medio
+FROM vendas_pedidos
+GROUP BY TUMBLE(event_time, '5m');</code></pre>
 <h2>Gerenciamento de Processors</h2>
 <pre><code># Listar processors
- lenses-cli processors list
- 
- # Status de um processor
- lenses-cli processors describe pedidos-alto-valor
- 
- # Escalar horizontalmente
- lenses-cli processors scale pedidos-alto-valor - runners 4
- 
- # Parar para manutenção
- lenses-cli processors stop pedidos-alto-valor</code></pre>
+lenses-cli processors list
+
+# Status de um processor
+lenses-cli processors describe pedidos-alto-valor
+
+# Escalar horizontalmente
+lenses-cli processors scale pedidos-alto-valor --runners 4
+
+# Parar para manutenção
+lenses-cli processors stop pedidos-alto-valor</code></pre>
 <div class="tbl"><table><thead><tr><th>Use SQL Processors</th><th>Use Flink/Kafka Streams</th></tr></thead><tbody><tr><td>Filtros e transformações simples</td><td>Lógica de negócio complexa</td></tr><tr><td>Agregações básicas (COUNT, SUM)</td><td>Estado muito grande</td></tr><tr><td>Joins simples</td><td>CEP (Complex Event Processing)</td></tr><tr><td>Prototipagem rápida</td><td>Machine Learning</td></tr><tr><td>ETL straightforward</td><td>Processamento exato uma vez</td></tr></tbody></table></div>
 <h2>Topology: Entendendo o Fluxo de Dados</h2>
 <p>De todas as features do Lenses, o <strong>Topology</strong> é a que mais me impressionou em cenários de incidentes. Vi situações onde um time de plataforma levaria horas para mapear o impacto de uma mudança de schema — com o Topology, a resposta era visual e instantânea. Ele oferece uma visão de como os dados fluem pelo ecossistema:</p>
